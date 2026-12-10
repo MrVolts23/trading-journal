@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
-import { Check, Plus, Trash2, AlertTriangle, X, Pencil, Save, RefreshCw, Smartphone, Copy, Eye, EyeOff } from 'lucide-react';
+import { Check, Plus, Trash2, AlertTriangle, X, Pencil, Save, RefreshCw, Smartphone, Copy, Eye, EyeOff, Tablet, Upload, Download } from 'lucide-react';
 import { getSettings, updateSettings, getAccounts, deleteAccount, getMistakeTypes, createMistakeType, updateMistakeType, deleteMistakeType, postBalanceCorrection, getAccountActivity, deleteAccountActivity } from '../lib/api';
 import api, { getPhoneInfo, newPhonePasscode } from '../lib/api';
 import { getAccountRisk, addAccountRisk, deleteAccountRisk } from '../lib/api';
+import { isStandalone, standaloneInfo, askNative } from '../lib/nativeBridge';
 
 const BROKERS = ['EightCap', 'MetaTrader 5', 'IC Markets', 'Pepperstone', 'Other'];
 
@@ -416,6 +417,66 @@ function PhoneAccessCard() {
           <span className="text-[11px] font-mono text-terminal-muted">A new passcode signs out every phone that used the old one.</span>
         </div>
       </div>
+    </div>
+  );
+}
+
+// ── Journal On This iPad Card ───────────────────────────────────────────────
+// iPad app only. There the journal's database lives on the iPad itself, so this card is how a
+// journal gets in (bring the Mac's journal.db across) and out (save a backup copy).
+function JournalDataCard() {
+  const [info, setInfo]   = useState(null);
+  const [busy, setBusy]   = useState('');
+  const [note, setNote]   = useState(null); // { ok, text }
+  const [armed, setArmed] = useState(false);
+
+  const refresh = () => askNative({ action: 'journalInfo' }, 5000).then(r => { if (r.ok) setInfo(r); });
+  useEffect(() => { if (isStandalone()) refresh(); }, []);
+  if (!isStandalone()) return null;
+
+  const app = standaloneInfo();
+  const fmtSize = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round((b || 0) / 1024))} KB`);
+
+  const backup = async () => {
+    setBusy('backup'); setNote(null);
+    const r = await askNative({ action: 'exportJournal' });
+    setBusy('');
+    if (!r.ok && !r.cancelled) setNote({ ok: false, text: r.error || 'The backup could not be made.' });
+  };
+  const replace = async () => {
+    if (!armed) { setArmed(true); setTimeout(() => setArmed(false), 5000); return; }
+    setArmed(false); setBusy('replace'); setNote(null);
+    const r = await askNative({ action: 'importJournal' });
+    setBusy('');
+    if (r.ok) { setNote({ ok: true, text: 'Journal replaced. Reloading…' }); setTimeout(() => window.location.assign('/'), 600); }
+    else if (!r.cancelled) setNote({ ok: false, text: r.error || 'That file could not be used.' });
+  };
+
+  return (
+    <div className="card p-4 lg:p-5 space-y-4">
+      <div className="stat-label flex items-center gap-2"><Tablet className="w-3.5 h-3.5" /> Journal on this iPad</div>
+      <p className="text-xs font-mono text-terminal-muted leading-relaxed">
+        This iPad keeps its own copy of the journal, so it works with the Mac off. Changes made here stay here, and changes made on the Mac stay on the Mac, until you bring a journal file across.
+      </p>
+      {info && (
+        <div className="text-xs font-mono text-terminal-text">
+          {info.trades != null ? `${info.trades.toLocaleString()} trades · ` : ''}{fmtSize(info.sizeBytes)}
+          {info.modified ? <span className="text-terminal-muted"> · last changed {new Date(info.modified).toLocaleString()}</span> : null}
+        </div>
+      )}
+      <div className="flex items-center gap-2 flex-wrap">
+        <button onClick={backup} disabled={!!busy} className="btn-ghost flex items-center gap-1.5 py-2 px-3 text-xs">
+          <Download className="w-3.5 h-3.5" /> {busy === 'backup' ? 'Preparing…' : 'Save a backup copy'}
+        </button>
+        <button onClick={replace} disabled={!!busy} className={`btn-ghost flex items-center gap-1.5 py-2 px-3 text-xs ${armed ? 'border-terminal-red text-terminal-red' : ''}`}>
+          <Upload className="w-3.5 h-3.5" /> {busy === 'replace' ? 'Waiting for the file…' : armed ? 'Tap again to choose the file' : 'Replace with a journal file'}
+        </button>
+      </div>
+      <p className="text-[11px] font-mono text-terminal-muted leading-relaxed">
+        Replacing swaps everything in this iPad's journal for the file you pick (a journal.db from the Mac, or an earlier backup). The journal it replaces is kept in the app's Backups folder in the Files app.
+      </p>
+      {note && <div className={`text-xs font-mono ${note.ok ? 'text-terminal-green' : 'text-terminal-red'}`}>{note.text}</div>}
+      {app?.version && <div className="text-[11px] font-mono text-terminal-dim">Trading Journal for iPad {app.version}{app.build ? ` (${app.build})` : ''}</div>}
     </div>
   );
 }
@@ -923,6 +984,9 @@ export default function SettingsPage() {
 
       {/* ── MISTAKE TYPES ────────────────────────────────────────────────── */}
       <MistakeTypesCard />
+
+      {/* ── JOURNAL ON THIS IPAD (iPad app only) ─────────────────────────── */}
+      <JournalDataCard />
 
       {/* ── PHONE ACCESS ────────────────────────────────────────────────── */}
       <PhoneAccessCard />

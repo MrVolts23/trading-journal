@@ -1,0 +1,273 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AB0000000000000000000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000002 /* AppDelegate.swift */; };
+		AB0000000000000000000003 /* JournalViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000004 /* JournalViewController.swift */; };
+		AB0000000000000000000005 /* JournalEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000006 /* JournalEngine.swift */; };
+		AB0000000000000000000007 /* JournalSchemeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000008 /* JournalSchemeHandler.swift */; };
+		AB0000000000000000000009 /* SQLiteStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000A /* SQLiteStore.swift */; };
+		AB000000000000000000000B /* JournalFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000C /* JournalFiles.swift */; };
+		AB000000000000000000000D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AB000000000000000000000E /* Assets.xcassets */; };
+		AB000000000000000000000F /* engine.js in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000010 /* engine.js */; };
+		AB0000000000000000000011 /* web in Resources */ = {isa = PBXBuildFile; fileRef = AB0000000000000000000012 /* web */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AB0000000000000000000013 /* Trading Journal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Trading Journal.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		AB0000000000000000000002 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		AB0000000000000000000004 /* JournalViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalViewController.swift; sourceTree = "<group>"; };
+		AB0000000000000000000006 /* JournalEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalEngine.swift; sourceTree = "<group>"; };
+		AB0000000000000000000008 /* JournalSchemeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalSchemeHandler.swift; sourceTree = "<group>"; };
+		AB000000000000000000000A /* SQLiteStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteStore.swift; sourceTree = "<group>"; };
+		AB000000000000000000000C /* JournalFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JournalFiles.swift; sourceTree = "<group>"; };
+		AB000000000000000000000E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AB0000000000000000000010 /* engine.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = engine.js; sourceTree = "<group>"; };
+		AB0000000000000000000012 /* web */ = {isa = PBXFileReference; lastKnownFileType = folder; path = web; sourceTree = "<group>"; };
+		AB0000000000000000000014 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AB0000000000000000000015 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AB0000000000000000000016 = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000017 /* TradingJournal */,
+				AB0000000000000000000018 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AB0000000000000000000018 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000013 /* Trading Journal.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AB0000000000000000000017 /* TradingJournal */ = {
+			isa = PBXGroup;
+			children = (
+				AB0000000000000000000002 /* AppDelegate.swift */,
+				AB0000000000000000000004 /* JournalViewController.swift */,
+				AB0000000000000000000006 /* JournalEngine.swift */,
+				AB0000000000000000000008 /* JournalSchemeHandler.swift */,
+				AB000000000000000000000A /* SQLiteStore.swift */,
+				AB000000000000000000000C /* JournalFiles.swift */,
+				AB000000000000000000000E /* Assets.xcassets */,
+				AB0000000000000000000010 /* engine.js */,
+				AB0000000000000000000012 /* web */,
+				AB0000000000000000000014 /* Info.plist */,
+			);
+			path = TradingJournal;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AB0000000000000000000019 /* TradingJournal */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AB000000000000000000001A /* Build configuration list for PBXNativeTarget "TradingJournal" */;
+			buildPhases = (
+				AB000000000000000000001B /* Sources */,
+				AB0000000000000000000015 /* Frameworks */,
+				AB000000000000000000001C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TradingJournal;
+			productName = TradingJournal;
+			productReference = AB0000000000000000000013 /* Trading Journal.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AB000000000000000000001D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					AB0000000000000000000019 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = AB000000000000000000001E /* Build configuration list for PBXProject "TradingJournal" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = AB0000000000000000000016;
+			productRefGroup = AB0000000000000000000018 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AB0000000000000000000019 /* TradingJournal */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AB000000000000000000001C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB000000000000000000000D /* Assets.xcassets in Resources */,
+				AB000000000000000000000F /* engine.js in Resources */,
+				AB0000000000000000000011 /* web in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AB000000000000000000001B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AB0000000000000000000001 /* AppDelegate.swift in Sources */,
+				AB0000000000000000000003 /* JournalViewController.swift in Sources */,
+				AB0000000000000000000005 /* JournalEngine.swift in Sources */,
+				AB0000000000000000000007 /* JournalSchemeHandler.swift in Sources */,
+				AB0000000000000000000009 /* SQLiteStore.swift in Sources */,
+				AB000000000000000000000B /* JournalFiles.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AB000000000000000000001F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "$(inherited)");
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AB0000000000000000000020 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		AB0000000000000000000021 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TradingJournal/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				MARKETING_VERSION = 1.0.37;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mike.tradingjournal.ipad;
+				PRODUCT_MODULE_NAME = TradingJournal;
+				PRODUCT_NAME = "Trading Journal";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		AB0000000000000000000022 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TradingJournal/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				MARKETING_VERSION = 1.0.37;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mike.tradingjournal.ipad;
+				PRODUCT_MODULE_NAME = TradingJournal;
+				PRODUCT_NAME = "Trading Journal";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AB000000000000000000001E /* Build configuration list for PBXProject "TradingJournal" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB000000000000000000001F /* Debug */,
+				AB0000000000000000000020 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AB000000000000000000001A /* Build configuration list for PBXNativeTarget "TradingJournal" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AB0000000000000000000021 /* Debug */,
+				AB0000000000000000000022 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = AB000000000000000000001D /* Project object */;
+}
