@@ -67,7 +67,7 @@ function AnalyticsDashboard({ analytics, mistakeTypes }) {
       {/* Header toggle */}
       <button
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between px-5 py-3 bg-terminal-surface/60 border-b border-terminal-border hover:bg-terminal-hover/20 transition-colors"
+        className="w-full flex items-center justify-between px-3 lg:px-5 py-3 bg-terminal-surface/60 border-b border-terminal-border hover:bg-terminal-hover/20 transition-colors"
       >
         <div className="flex items-center gap-2">
           <BarChart2 className="w-4 h-4 text-terminal-green" />
@@ -77,9 +77,9 @@ function AnalyticsDashboard({ analytics, mistakeTypes }) {
       </button>
 
       {open && (
-        <div className="p-5 space-y-5">
+        <div className="p-3 lg:p-5 space-y-5">
           {/* Stat cards row */}
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="bg-terminal-surface rounded border border-terminal-border p-3">
               <div className="text-[10px] font-mono text-terminal-muted uppercase tracking-wide">Lessons Logged</div>
               <div className="text-2xl font-mono font-bold text-terminal-text mt-1">{analytics.total}</div>
@@ -114,7 +114,7 @@ function AnalyticsDashboard({ analytics, mistakeTypes }) {
           </div>
 
           {/* Charts row */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Mistake Frequency */}
             {freqData.length > 0 && (
               <div>
@@ -284,7 +284,7 @@ function MistakePicker({ selected, mistakeTypes, onChange }) {
             key={mt.id}
             type="button"
             onClick={() => onChange(on ? selected.filter(x => x !== mt.id) : [...selected, mt.id])}
-            className="px-2.5 py-1 rounded-full text-[11px] font-mono transition-all"
+            className="px-2.5 py-1.5 lg:py-1 rounded-full text-[11px] font-mono transition-all"
             style={on
               ? { backgroundColor: `${mt.color}30`, border: `1px solid ${mt.color}`, color: mt.color }
               : { backgroundColor: 'transparent', border: '1px solid #30363d', color: '#6b7280' }
@@ -364,9 +364,9 @@ function LessonEditor({ lesson, isNew, mistakeTypes, onSave, onDelete, onClose }
   };
 
   return (
-    <div className="flex flex-col h-full overflow-hidden min-w-[380px]">
+    <div className="flex flex-col lg:h-full lg:overflow-hidden min-w-0 lg:min-w-[380px]">
       {/* Panel header */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-terminal-border flex-shrink-0 bg-terminal-surface">
+      <div className="sticky top-0 z-10 lg:static lg:z-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 lg:gap-0 px-3 lg:px-5 py-2 lg:py-3 border-b border-terminal-border flex-shrink-0 bg-terminal-surface">
         <span className="text-sm font-mono font-semibold text-terminal-text truncate max-w-[220px]">
           {isNew ? 'New Lesson' : (draft.title || 'Untitled Lesson')}
         </span>
@@ -388,20 +388,20 @@ function LessonEditor({ lesson, isNew, mistakeTypes, onSave, onDelete, onClose }
             <Save className="w-3.5 h-3.5" />
             {saving ? 'Saving…' : 'Save'}
           </button>
-          <button onClick={onClose} className="p-1.5 text-terminal-dim hover:text-terminal-text">
+          <button onClick={onClose} className="p-2 lg:p-1.5 text-terminal-dim hover:text-terminal-text">
             <X className="w-4 h-4" />
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="mx-5 mt-3 p-2.5 bg-red-950 border border-red-900 rounded text-[11px] font-mono text-red-400 flex items-center justify-between">
+        <div className="mx-3 lg:mx-5 mt-3 p-2.5 bg-red-950 border border-red-900 rounded text-[11px] font-mono text-red-400 flex items-center justify-between">
           ⚠ {error}
           <button onClick={() => setError('')} className="ml-2 text-red-600 hover:text-red-400">×</button>
         </div>
       )}
 
-      <div className="flex-1 overflow-auto p-5 space-y-5">
+      <div className="flex-1 lg:overflow-auto p-3 lg:p-5 space-y-5">
         {/* Title */}
         <div>
           <label className="text-[10px] font-mono text-terminal-muted uppercase tracking-wide block mb-1.5">
@@ -416,7 +416,7 @@ function LessonEditor({ lesson, isNew, mistakeTypes, onSave, onDelete, onClose }
         </div>
 
         {/* Symbol + Date + P&L */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
             <label className="text-[10px] font-mono text-terminal-muted uppercase tracking-wide block mb-1.5">Symbol</label>
             <input
@@ -518,7 +518,7 @@ function LessonEditor({ lesson, isNew, mistakeTypes, onSave, onDelete, onClose }
               value={draft.video_url}
               onChange={e => set('video_url', e.target.value)}
               placeholder="Paste a screen recording or review video link…"
-              className="input-field text-sm flex-1"
+              className="input-field text-sm flex-1 min-w-0"
             />
             {draft.video_url && (
               <a
@@ -549,7 +549,7 @@ function LessonEditor({ lesson, isNew, mistakeTypes, onSave, onDelete, onClose }
               />
               <button
                 onClick={() => set('screenshot', null)}
-                className="absolute top-2 right-2 p-1.5 rounded bg-black/70 text-terminal-red opacity-0 group-hover:opacity-100 transition-opacity border border-terminal-red/40"
+                className="absolute top-2 right-2 p-2 lg:p-1.5 rounded bg-black/70 text-terminal-red opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity border border-terminal-red/40"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -560,7 +560,7 @@ function LessonEditor({ lesson, isNew, mistakeTypes, onSave, onDelete, onClose }
               className="flex items-center gap-2 px-4 py-3 w-full rounded border border-dashed border-terminal-border text-terminal-muted hover:border-terminal-red hover:text-terminal-red transition-colors text-xs font-mono"
             >
               <Camera className="w-4 h-4" />
-              Click to attach a chart screenshot
+              <span className="lg:hidden">Tap</span><span className="hidden lg:inline">Click</span> to attach a chart screenshot
             </button>
           )}
           <input ref={screenshotRef} type="file" accept="image/*" className="hidden"
@@ -602,7 +602,7 @@ function LessonEditor({ lesson, isNew, mistakeTypes, onSave, onDelete, onClose }
 // ── Empty State ───────────────────────────────────────────────────────────────
 function EmptyState({ onNew }) {
   return (
-    <div className="flex flex-col items-center justify-center h-full gap-5 text-center px-8">
+    <div className="flex flex-col items-center justify-center h-full gap-5 text-center px-8 py-12 lg:py-0">
       <div className="w-16 h-16 rounded-full border-2 border-dashed border-terminal-border flex items-center justify-center">
         <BookMarked className="w-7 h-7 text-terminal-dim" />
       </div>
@@ -694,22 +694,22 @@ export default function KeyLessonsPage() {
   const showEditor = selected || isNew;
 
   return (
-    <div className="flex flex-col h-full overflow-hidden relative">
+    <div className="flex flex-col lg:h-full lg:overflow-hidden relative">
 
       {/* Toast */}
       {toast && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-terminal-red text-white text-xs font-mono font-semibold rounded shadow-lg pointer-events-none">
+        <div className="fixed bottom-12 lg:bottom-auto lg:absolute lg:top-4 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-1.5rem)] lg:w-auto lg:max-w-none text-center lg:text-left px-4 py-2 bg-terminal-red text-white text-xs font-mono font-semibold rounded shadow-lg pointer-events-none">
           {toast}
         </div>
       )}
 
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-terminal-border flex-shrink-0 bg-terminal-surface">
+      <div className="flex items-center justify-between px-3 lg:px-5 py-3.5 border-b border-terminal-border flex-shrink-0 bg-terminal-surface">
         <div className="flex items-center gap-2">
-          <BookMarked className="w-4 h-4 text-terminal-red" />
-          <h1 className="text-sm font-mono font-semibold text-terminal-text">Key Lessons</h1>
+          <BookMarked className="hidden lg:block w-4 h-4 text-terminal-red" />
+          <h1 className="hidden lg:block text-sm font-mono font-semibold text-terminal-text">Key Lessons</h1>
           {!loading && (
-            <span className="text-[10px] font-mono text-terminal-dim">
+            <span className="text-xs lg:text-[10px] font-mono text-terminal-muted lg:text-terminal-dim">
               {lessons.length} lesson{lessons.length !== 1 ? 's' : ''}
             </span>
           )}
@@ -725,17 +725,17 @@ export default function KeyLessonsPage() {
 
       {/* Global error */}
       {error && (
-        <div className="mx-5 mt-3 p-2.5 bg-red-950 border border-red-900 rounded text-[11px] font-mono text-red-400 flex items-center justify-between">
+        <div className="mx-3 lg:mx-5 mt-3 p-2.5 bg-red-950 border border-red-900 rounded text-[11px] font-mono text-red-400 flex items-center justify-between">
           ⚠ {error}
           <button onClick={() => setError('')} className="ml-2">×</button>
         </div>
       )}
 
       {/* ── Body ────────────────────────────────────────────────────────── */}
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex flex-col lg:flex-row flex-1 lg:overflow-hidden">
         {/* Left: analytics + cards */}
-        <div className={`flex flex-col overflow-hidden ${showEditor ? 'w-[460px] flex-shrink-0' : 'flex-1'} border-r border-terminal-border`}>
-          <div className="flex-1 overflow-auto p-4 space-y-4">
+        <div className={`flex-col lg:overflow-hidden ${showEditor ? 'hidden lg:flex lg:w-[460px] flex-shrink-0' : 'flex flex-1'} lg:border-r border-terminal-border`}>
+          <div className="flex-1 lg:overflow-auto p-3 lg:p-4 space-y-4">
 
             {/* Analytics dashboard */}
             {!loading && analytics && (
@@ -748,7 +748,7 @@ export default function KeyLessonsPage() {
             ) : lessons.length === 0 && !isNew ? (
               <EmptyState onNew={handleNew} />
             ) : (
-              <div className={`grid gap-3 ${showEditor ? 'grid-cols-1' : 'grid-cols-2 xl:grid-cols-3'}`}>
+              <div className={`grid gap-3 ${showEditor ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3'}`}>
                 {lessons.map(l => (
                   <LessonCard
                     key={l.id}
@@ -765,7 +765,7 @@ export default function KeyLessonsPage() {
 
         {/* Right: editor */}
         {showEditor && (
-          <div className="flex-1 overflow-hidden">
+          <div className="flex-1 lg:overflow-hidden">
             <LessonEditor
               lesson={isNew ? null : selected}
               isNew={isNew}

@@ -1,8 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Upload, Check, AlertTriangle, ChevronRight, Database, TrendingUp, Loader2, Trash2, Info, RefreshCw } from 'lucide-react';
 import { uploadImportFile, previewImport, commitImport, getAccounts, clearTradesByAccount } from '../lib/api';
-import { propAccountsForJournalNames, syncPropAccountFromJournal } from '../lib/propStore';
-import { pragueDate } from '../lib/propRules';
 import { fmtCurrency, statusBadgeClass } from '../lib/utils';
 
 const STEPS = ['Upload File', 'Map Fields', 'Preview', 'Done'];
@@ -37,25 +35,8 @@ const TV_BALANCE_HISTORY_PRESET = {
   mode:   'tv_balance_history',
 };
 
-// FTMO client-area "Trading Journal" export (.csv or .xlsx). The backend reads it by position
-// (two columns are both named "Price"), shifts server time to Prague, and hands back these names.
-// The file names no account: one must be picked, and the file name must contain that account's login.
-const FTMO_MT5_PRESET = {
-  broker: 'FTMO',
-  label: 'FTMO (Trading Journal export)',
-  fields: {
-    ...EIGHTCAP_MT5_PRESET.fields,
-    stop_loss:   'SL',
-    take_profit: 'TP',
-  },
-  transforms: EIGHTCAP_MT5_PRESET.transforms,
-  skipIfEmpty: ['Type', 'Symbol'],
-};
-const FTMO_LAST_ACCOUNT_KEY = 'ftmo_import_last_account';
-
 const PRESETS = {
   eightcap_mt5:         EIGHTCAP_MT5_PRESET,
-  ftmo_mt5:             FTMO_MT5_PRESET,
   tv_balance_history:   TV_BALANCE_HISTORY_PRESET,
   custom:               null,
 };
@@ -79,7 +60,7 @@ const TARGET_FIELDS = [
 
 function StepIndicator({ current }) {
   return (
-    <div className="flex items-center gap-0">
+    <div className="flex flex-wrap lg:flex-nowrap items-center gap-x-0 gap-y-1 lg:gap-0">
       {STEPS.map((s, i) => (
         <div key={i} className="flex items-center">
           <div className={`flex items-center gap-2 px-3 py-1.5 rounded text-xs font-mono ${
@@ -131,17 +112,9 @@ export default function ImportPage() {
     getAccounts().then(setAccounts).catch(() => {});
   }, []);
 
-  const ftmoAccounts = accounts.filter(a => a.broker === 'FTMO');
-  const ftmoLogins = (a) => String(a?.broker_account_id || '').split(',').map(x => x.trim()).filter(Boolean);
-
   const handleBrokerChange = (b) => {
     setBroker(b);
-    let remembered = '';
-    if (b === 'ftmo_mt5') {
-      try { remembered = localStorage.getItem(FTMO_LAST_ACCOUNT_KEY) || ''; } catch (_) {}
-      if (!ftmoAccounts.some(a => a.name === remembered)) remembered = ftmoAccounts.length === 1 ? ftmoAccounts[0].name : '';
-    }
-    setAccountOverride(remembered);
+    setAccountOverride('');
     setDetectedLogins([]);
     setAutoAccounts({});
     if (PRESETS[b]?.fields) {
@@ -153,19 +126,6 @@ export default function ImportPage() {
 
   const handleFileUpload = async (f) => {
     setError('');
-    // FTMO: the export names no account. Refuse the file unless an FTMO account is picked AND the
-    // file name carries that account's login, so trades can never land in the wrong challenge.
-    if (broker === 'ftmo_mt5') {
-      const acct = ftmoAccounts.find(a => a.name === accountOverride);
-      if (!acct) { setError('Pick which FTMO account these trades belong to first. The file does not say.'); return; }
-      const logins = ftmoLogins(acct);
-      if (!logins.length) { setError(`"${acct.name}" has no FTMO login saved. Add it in the login box on the Prop Management page, then import again.`); return; }
-      if (!logins.some(l => f.name.includes(l))) {
-        setError(`Rename the file so it contains this account's login (${logins.join(' or ')}), for example "${logins[logins.length - 1]}.csv". This one is called "${f.name}", so there is no way to confirm it belongs to ${acct.name}. Nothing was imported.`);
-        return;
-      }
-      try { localStorage.setItem(FTMO_LAST_ACCOUNT_KEY, acct.name); } catch (_) {}
-    }
     setFile(f);
     setUploadId(null);
     setDetectedLogins([]);
@@ -173,9 +133,6 @@ export default function ImportPage() {
     setUploading(true);
     try {
       const result = await uploadImportFile(f);
-      if (broker === 'ftmo_mt5' && !result.isFtmoExport) {
-        throw new Error('this is not the FTMO Trading Journal export. Download it from the FTMO client area: Trading Journal, then Export.');
-      }
       setUploadId(result.uploadId);
       setCsvColumns(result.columns);
       if (PRESETS[broker]?.fields) {
@@ -241,17 +198,6 @@ export default function ImportPage() {
     setError('');
     try {
       const result = await commitImport(uploadId);
-      // FTMO: refill the Prop Management day log from the journal for every tracker account this import touched
-      try {
-        const names = [...new Set((previewData?.all_rows || []).map(r => r.account).filter(Boolean))];
-        const linked = propAccountsForJournalNames(names);
-        const propSync = [];
-        for (const pa of linked) {
-          const r = await syncPropAccountFromJournal(pa.id, pragueDate());
-          if (r) propSync.push({ name: pa.name, ...r });
-        }
-        if (propSync.length) result.propSync = propSync;
-      } catch (_) { /* tracker sync is best-effort */ }
       setImportResult(result);
       // Refresh accounts list (new accounts may have been created)
       getAccounts().then(setAccounts).catch(() => {});
@@ -289,11 +235,11 @@ export default function ImportPage() {
   const willAutoCreateAccounts = detectedLogins.length > 0 && !accountOverride;
 
   return (
-    <div className="p-6 max-w-4xl space-y-6">
+    <div className="p-3 lg:p-6 max-w-4xl space-y-4 lg:space-y-6">
       <div>
-        <h1 className="text-lg font-mono font-semibold text-terminal-text">Import Trades</h1>
+        <h1 className="hidden lg:block text-lg font-mono font-semibold text-terminal-text">Import Trades</h1>
         <p className="text-xs font-mono text-terminal-muted mt-1">
-          Supports EightCap MT5 Trades Report (.xlsx), the FTMO Trading Journal export, TradingView Paper Trading (.csv), and custom formats
+          Supports EightCap MT5 Trades Report (.xlsx), TradingView Paper Trading (.csv), and custom formats
         </p>
       </div>
 
@@ -311,7 +257,7 @@ export default function ImportPage() {
         <div className="space-y-4">
           <div className="card p-4 space-y-3">
             <div className="stat-label">Select Data Source</div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
                 {
                   key: 'eightcap_mt5',
@@ -319,13 +265,6 @@ export default function ImportPage() {
                   sub: 'Trades Report (.xlsx)',
                   icon: Database,
                   tip: 'Auto-detects account from Login column',
-                },
-                {
-                  key: 'ftmo_mt5',
-                  label: 'FTMO',
-                  sub: 'Trading Journal export (.csv or .xlsx) from the FTMO client area',
-                  icon: Database,
-                  tip: 'Pick the account · file name must carry its login · fills Prop Management',
                 },
                 {
                   key: 'tv_balance_history',
@@ -367,7 +306,7 @@ export default function ImportPage() {
             <div className="card p-4 space-y-2">
               <div className="stat-label">Assign to Account</div>
               {broker === 'tv_balance_history' && (
-                <div className="flex items-center gap-2 py-1.5 px-3 rounded bg-terminal-surface border border-terminal-green/30 w-fit">
+                <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 py-1.5 px-3 rounded bg-terminal-surface border border-terminal-green/30 w-fit max-w-full">
                   <span className="text-[10px] font-mono text-terminal-muted uppercase tracking-wider">Account</span>
                   <span className="text-xs font-mono text-terminal-green font-semibold">
                     {accountOverride || 'Paper Trading'}
@@ -383,7 +322,7 @@ export default function ImportPage() {
               <select
                 value={accountOverride}
                 onChange={e => setAccountOverride(e.target.value)}
-                className="select-field text-xs font-mono w-72"
+                className="select-field text-xs font-mono w-full sm:w-72"
               >
                 <option value="">
                   {broker === 'tv_balance_history' ? '— Default: Paper Trading —' : '— Use broker default —'}
@@ -395,57 +334,30 @@ export default function ImportPage() {
             </div>
           )}
 
-          {(broker === 'eightcap_mt5' || broker === 'ftmo_mt5') && (
+          {broker === 'eightcap_mt5' && (
             <div className="card p-4 border border-terminal-green/20 bg-green-950/10 space-y-2">
               <div className="flex items-center gap-2">
                 <Info className="w-4 h-4 text-terminal-green flex-shrink-0" />
-                <div className="text-xs font-mono text-terminal-green font-semibold">{broker === 'ftmo_mt5' ? 'Which FTMO account' : 'Auto Account Detection'}</div>
+                <div className="text-xs font-mono text-terminal-green font-semibold">Auto Account Detection</div>
               </div>
-              {broker === 'ftmo_mt5' ? (
-                <div className="text-xs font-mono text-terminal-muted leading-relaxed space-y-1">
-                  <div>In the FTMO client area open the account, go to Trading Journal, and export as CSV or Excel. Both work the same.</div>
-                  <div className="text-terminal-text">The file does not name the account. Pick it below, and rename the download so it contains that account's login, for example <span className="text-terminal-amber">{ftmoLogins(ftmoAccounts.find(a => a.name === accountOverride))[0] || '551108938'}.csv</span>. A file without the login is refused.</div>
-                  <div>Times are moved from FTMO's server clock to Prague time, since FTMO's trading day resets at Prague midnight. Stop and target come through, so R fills in. After import the Prop Management day log is refilled.</div>
-                </div>
-              ) : (
               <div className="text-xs font-mono text-terminal-muted leading-relaxed">
                 The Login column in your EightCap MT5 report contains your broker account number.
                 Accounts are automatically created or matched when you upload — perfect for copy-trading
                 accounts that share the same export file.
               </div>
-              )}
-              {broker === 'ftmo_mt5' ? (
-                ftmoAccounts.length === 0 ? (
-                  <div className="text-xs font-mono text-terminal-amber">No FTMO account yet. Create one in Settings, Add Account, broker FTMO.</div>
-                ) : (
-                  <select
-                    value={accountOverride}
-                    onChange={e => { setAccountOverride(e.target.value); setError(''); }}
-                    className="select-field text-xs font-mono w-96 max-w-full"
-                  >
-                    <option value="">— Pick the FTMO account (required) —</option>
-                    {ftmoAccounts.map(a => (
-                      <option key={a.name} value={a.name}>{a.name}{ftmoLogins(a).length ? '' : ' · no login saved'}</option>
-                    ))}
-                  </select>
-                )
-              ) : (
-              <>
               <div className="text-[10px] font-mono text-terminal-dim">
                 Override below if you want to assign all trades to a specific account instead.
               </div>
               <select
                 value={accountOverride}
                 onChange={e => setAccountOverride(e.target.value)}
-                className="select-field text-xs font-mono w-72"
+                className="select-field text-xs font-mono w-full sm:w-72"
               >
                 <option value="">— Auto-detect from Login column (recommended) —</option>
                 {accounts.map(a => (
                   <option key={a.name} value={a.name}>{a.name}</option>
                 ))}
               </select>
-              </>
-              )}
             </div>
           )}
 
@@ -459,11 +371,11 @@ export default function ImportPage() {
               type="date"
               value={importFromDate}
               onChange={e => setImportFromDate(e.target.value)}
-              className="input-field text-xs font-mono w-44"
+              className="input-field text-xs font-mono w-full sm:w-44"
               placeholder="YYYY-MM-DD"
             />
             {importFromDate && (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
                 <span className="text-xs font-mono text-terminal-green">Filtering to trades from {importFromDate} onwards</span>
                 <button onClick={() => setImportFromDate('')} className="text-xs font-mono text-terminal-dim hover:text-terminal-text">✕ clear</button>
               </div>
@@ -474,7 +386,7 @@ export default function ImportPage() {
             onClick={() => !uploading && fileRef.current?.click()}
             onDragOver={e => e.preventDefault()}
             onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && !uploading) handleFileUpload(f); }}
-            className={`card border-dashed border-2 border-terminal-border transition-colors p-12 flex flex-col items-center justify-center gap-4 ${uploading ? 'cursor-wait opacity-70' : 'hover:border-terminal-green cursor-pointer'}`}
+            className={`card border-dashed border-2 border-terminal-border transition-colors p-6 lg:p-12 flex flex-col items-center justify-center gap-4 ${uploading ? 'cursor-wait opacity-70' : 'hover:border-terminal-green cursor-pointer'}`}
           >
             {uploading
               ? <Loader2 className="w-10 h-10 text-terminal-green animate-spin" />
@@ -485,7 +397,7 @@ export default function ImportPage() {
                 {uploading ? 'Uploading…' : 'Drop your file here'}
               </div>
               <div className="text-xs font-mono text-terminal-muted mt-1">
-                {broker === 'eightcap_mt5' || broker === 'ftmo_mt5' ? 'Accepts .xlsx or .csv' : 'Accepts .csv or .xlsx'}
+                {broker === 'eightcap_mt5' ? 'Accepts .xlsx or .csv' : 'Accepts .csv or .xlsx'}
               </div>
               {importFromDate && (
                 <div className="text-xs font-mono text-terminal-green mt-1">From {importFromDate}</div>
@@ -506,7 +418,7 @@ export default function ImportPage() {
       {step === 1 && (
         <div className="space-y-4">
           <div className="card p-4">
-            <div className="stat-label">File: {file?.name}</div>
+            <div className="stat-label break-words lg:break-normal">File: {file?.name}</div>
             <div className="text-xs font-mono text-terminal-muted mt-1">
               Source: <span className="text-terminal-green">{PRESETS[broker]?.label || 'Custom'}</span>
               {csvColumns.length > 0 && <> · {csvColumns.length} columns detected</>}
@@ -524,7 +436,7 @@ export default function ImportPage() {
               </div>
               <div className="space-y-1">
                 {detectedLogins.map(login => (
-                  <div key={login} className="flex items-center gap-2 text-xs font-mono">
+                  <div key={login} className="flex flex-wrap lg:flex-nowrap items-center gap-2 text-xs font-mono">
                     <span className="text-terminal-muted">Login</span>
                     <span className="text-terminal-amber font-semibold">{login}</span>
                     <span className="text-terminal-dim">→</span>
@@ -557,7 +469,7 @@ export default function ImportPage() {
                 exchange rate at close time. No order pairing needed. All fields are
                 parsed directly from the Action text.
               </div>
-              <div className="grid grid-cols-2 gap-2 text-xs font-mono">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
                 <div className="flex items-center gap-2">
                   <span className="text-terminal-green">✓</span>
                   <span className="text-terminal-muted">P&L in CAD — exact, no estimation</span>
@@ -599,17 +511,17 @@ export default function ImportPage() {
                     ? 'Map each of your CSV columns to the journal fields.'
                     : `Pre-filled for ${PRESETS[broker]?.label}. Adjust if columns differ.`}
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
                   {TARGET_FIELDS.map(({ key, label, required }) => (
-                    <div key={key} className="flex items-center gap-3">
-                      <div className="w-44 flex-shrink-0">
+                    <div key={key} className="flex flex-col items-stretch gap-1 sm:flex-row sm:items-center sm:gap-3">
+                      <div className="sm:w-44 flex-shrink-0">
                         <span className="text-xs font-mono text-terminal-text">{label}</span>
                         {required && <span className="text-terminal-red ml-1">*</span>}
                       </div>
                       <select
                         value={mapping[key] || ''}
                         onChange={e => setMapping(m => ({ ...m, [key]: e.target.value }))}
-                        className="select-field text-xs py-1.5 flex-1"
+                        className="select-field text-xs py-1.5 sm:flex-1"
                       >
                         <option value="">— Skip —</option>
                         {csvColumns.map(c => <option key={c} value={c}>{c}</option>)}
@@ -636,7 +548,7 @@ export default function ImportPage() {
       {/* ── STEP 2: Preview ─────────────────────────────────────────────── */}
       {step === 2 && previewData && (
         <div className="space-y-4">
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="card p-4">
               <div className="stat-label">Raw Rows</div>
               <div className="text-2xl font-mono font-bold text-terminal-text">{previewData.total + (previewData.noise_count || 0)}</div>
@@ -675,7 +587,7 @@ export default function ImportPage() {
               </div>
               <div className="space-y-1">
                 {previewData.balance_rows.map((r, i) => (
-                  <div key={i} className="flex items-center gap-3 text-xs font-mono">
+                  <div key={i} className="flex flex-wrap lg:flex-nowrap items-center gap-x-3 gap-y-0.5 lg:gap-3 text-xs font-mono">
                     <span className={`w-16 text-right font-semibold ${r.activity_type === 'deposit' ? 'text-terminal-green' : 'text-terminal-red'}`}>
                       {r.activity_type === 'deposit' ? '+' : ''}{new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(r.amount)}
                     </span>
@@ -697,7 +609,7 @@ export default function ImportPage() {
               <span className="stat-label">Preview (first 20 trades)</span>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full text-left">
+              <table className="w-full min-w-[760px] lg:min-w-0 whitespace-nowrap lg:whitespace-normal text-left">
                 <thead className="bg-terminal-surface border-b border-terminal-border">
                   <tr>
                     <th className="table-header">New?</th>
@@ -754,12 +666,12 @@ export default function ImportPage() {
       {/* ── STEP 3: Result ──────────────────────────────────────────────── */}
       {step === 3 && importResult && (
         <div className="space-y-4">
-          <div className="card p-8 flex flex-col items-center gap-4">
+          <div className="card p-4 lg:p-8 flex flex-col items-center gap-4">
             <div className="w-12 h-12 rounded-full bg-green-950 border border-green-800 flex items-center justify-center">
               <Check className="w-6 h-6 text-terminal-green" />
             </div>
             <div className="text-lg font-mono font-semibold text-terminal-text">Import Complete</div>
-            <div className="grid grid-cols-3 gap-6 w-full max-w-sm">
+            <div className="grid grid-cols-3 gap-3 lg:gap-6 w-full max-w-sm">
               <div className="text-center">
                 <div className="text-2xl font-mono font-bold text-terminal-green">{importResult.imported}</div>
                 <div className="stat-label mt-1">Imported</div>
@@ -783,11 +695,6 @@ export default function ImportPage() {
                 {importResult.repaired} earlier import{importResult.repaired === 1 ? '' : 's'} had no dates and {importResult.repaired === 1 ? 'was' : 'were'} repaired, so {importResult.repaired === 1 ? 'it now shows' : 'they now show'} on the calendar.
               </div>
             )}
-            {importResult.propSync?.length > 0 && importResult.propSync.map(ps => (
-              <div key={ps.name} className="text-xs font-mono text-terminal-green bg-green-950/30 border border-terminal-green/30 px-4 py-2 rounded w-full max-w-sm text-center">
-                Prop Management filled for {ps.name}: {ps.synced} trades across {ps.days} day{ps.days === 1 ? '' : 's'}.
-              </div>
-            ))}
             {importResult.account_activity_inserted > 0 && (
               <div className="text-xs font-mono text-terminal-green bg-green-950/30 border border-terminal-green/30 px-4 py-2 rounded w-full max-w-sm text-center">
                 {importResult.account_activity_inserted} deposit/withdrawal entr{importResult.account_activity_inserted === 1 ? 'y' : 'ies'} saved — Withdrawal Plan starting balance updated.
@@ -799,7 +706,7 @@ export default function ImportPage() {
             <div className="card p-4 space-y-2">
               <div className="stat-label text-terminal-red">Import Errors</div>
               {importResult.errors.slice(0, 20).map((e, i) => (
-                <div key={i} className="text-xs font-mono text-terminal-red bg-red-950/50 px-3 py-2 rounded">
+                <div key={i} className="text-xs font-mono text-terminal-red bg-red-950/50 px-3 py-2 rounded break-words lg:break-normal">
                   Row {e.row}: {e.error}
                 </div>
               ))}
@@ -821,8 +728,8 @@ export default function ImportPage() {
             Remove all trades assigned to a specific account. Use this to clean up a bad import
             before re-importing with the correct settings.
           </div>
-          <div className="flex items-end gap-3">
-            <div className="space-y-1 flex-1 max-w-xs">
+          <div className="flex flex-col items-stretch sm:flex-row sm:items-end gap-3">
+            <div className="space-y-1 sm:flex-1 sm:max-w-xs">
               <label className="text-xs font-mono text-terminal-dim">Select account to clear</label>
               <select
                 value={deleteAccount}
@@ -838,7 +745,7 @@ export default function ImportPage() {
             <button
               onClick={handleDelete}
               disabled={!deleteAccount || deleteLoading}
-              className="flex items-center gap-2 px-4 py-2 rounded border border-red-900 bg-red-950/30 text-xs font-mono text-terminal-red hover:bg-red-950/60 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center justify-center sm:justify-start gap-2 px-4 py-2 rounded border border-red-900 bg-red-950/30 text-xs font-mono text-terminal-red hover:bg-red-950/60 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               {deleteLoading
                 ? <Loader2 className="w-4 h-4 animate-spin" />

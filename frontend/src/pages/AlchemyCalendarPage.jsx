@@ -31,6 +31,9 @@ const OPTION_COLORS = {
   both:  { active: 'bg-orange-900/40 border-orange-500/70 text-orange-400 font-semibold', inactive: 'bg-transparent border-terminal-border/40 text-terminal-dim/50 hover:border-orange-700/50 hover:text-orange-500' },
 };
 
+// Month grid columns: 5 trading days + 2 slim weekend placeholders (thin slivers on a phone).
+const CAL_COLS = 'grid-cols-[repeat(5,minmax(0,1fr))_repeat(2,6px)] lg:grid-cols-[repeat(5,1fr)_repeat(2,0.22fr)]';
+
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 function fmtIso(d) {
@@ -101,21 +104,21 @@ export default function AlchemyCalendarPage() {
   const reviewed = counts.none + tagged; // days that have been actively tagged with any option
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-3 lg:p-6 space-y-4 lg:space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 lg:gap-0">
         <div>
-          <h1 className="text-lg font-mono font-semibold text-terminal-text tracking-wide">Alchemy Calendar</h1>
+          <h1 className="hidden lg:block text-lg font-mono font-semibold text-terminal-text tracking-wide">Alchemy Calendar</h1>
           <p className="text-xs font-mono text-terminal-muted mt-0.5">
             Track which flip transformation was applied to each day's chart
           </p>
         </div>
-        <div className="flex items-center gap-1">
-          <button onClick={prevMonth} className="p-1.5 rounded hover:bg-terminal-hover text-terminal-muted hover:text-terminal-text transition-colors">
+        <div className="flex items-center gap-1 max-lg:w-full max-lg:justify-between">
+          <button onClick={prevMonth} className="p-2 lg:p-1.5 rounded hover:bg-terminal-hover text-terminal-muted hover:text-terminal-text transition-colors">
             <ChevronLeft className="w-4 h-4" />
           </button>
           <span className="text-sm font-mono text-terminal-text w-36 text-center">{MONTH_NAMES[month-1]} {year}</span>
-          <button onClick={nextMonth} className="p-1.5 rounded hover:bg-terminal-hover text-terminal-muted hover:text-terminal-text transition-colors">
+          <button onClick={nextMonth} className="p-2 lg:p-1.5 rounded hover:bg-terminal-hover text-terminal-muted hover:text-terminal-text transition-colors">
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
@@ -135,16 +138,14 @@ export default function AlchemyCalendarPage() {
       {/* Calendar grid */}
       <div className="card overflow-hidden">
         {/* Day headers */}
-        <div className="grid border-b border-terminal-border"
-          style={{ gridTemplateColumns: 'repeat(5, 1fr) repeat(2, 0.22fr)' }}>
+        <div className={`grid ${CAL_COLS} border-b border-terminal-border`}>
           {['MON','TUE','WED','THU','FRI','SAT','SUN'].map((d, i) => (
-            <div key={i} className="py-2 px-1 text-xs font-mono text-center text-terminal-dim">{d}</div>
+            <div key={i} className={`py-2 px-1 text-xs font-mono text-center text-terminal-dim ${i >= 5 ? 'max-lg:invisible max-lg:px-0 max-lg:overflow-hidden' : ''}`}>{d}</div>
           ))}
         </div>
 
         {weeks.map((week, wi) => (
-          <div key={wi} className="grid border-b border-terminal-border last:border-b-0"
-            style={{ gridTemplateColumns: 'repeat(5, 1fr) repeat(2, 0.22fr)' }}>
+          <div key={wi} className={`grid ${CAL_COLS} border-b border-terminal-border last:border-b-0`}>
             {week.map((cell, di) => {
               const isToday    = cell.dateStr === today;
               const isFuture   = cell.dateStr > today;
@@ -168,7 +169,7 @@ export default function AlchemyCalendarPage() {
 
               return (
                 <div key={di}
-                  className={`border-r border-terminal-border/50 p-2 flex flex-col gap-1.5 ${
+                  className={`border-r border-terminal-border/50 p-1 lg:p-2 max-lg:min-w-0 flex flex-col gap-1.5 ${
                     isToday ? 'ring-2 ring-inset ring-terminal-green/60' : ''
                   } ${!cell.inMonth ? 'opacity-30' : ''}`}
                   style={{ minHeight: '110px', backgroundColor: (selection === 'flipH' || selection === 'flipV' || selection === 'both') ? 'rgba(251,146,60,0.04)' : selection === 'none' ? 'rgba(74,222,128,0.03)' : '' }}>
@@ -190,7 +191,7 @@ export default function AlchemyCalendarPage() {
                           <button
                             key={opt.value}
                             onClick={() => setOption(cell.dateStr, opt.value)}
-                            className={`w-full text-left px-1.5 py-0.5 rounded border text-[10px] font-mono transition-colors leading-tight ${
+                            className={`w-full text-left px-1.5 py-1.5 lg:py-0.5 rounded border text-[10px] font-mono transition-colors leading-tight ${
                               isActive ? colors.active : colors.inactive
                             }`}
                           >
@@ -213,7 +214,7 @@ export default function AlchemyCalendarPage() {
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-6 text-xs font-mono text-terminal-muted flex-wrap">
+      <div className="flex items-center gap-x-6 gap-y-2 lg:gap-6 text-xs font-mono text-terminal-muted flex-wrap">
         <span className="text-terminal-dim">Click an option to tag a day · Tags persist across sessions</span>
         <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded border border-green-600/60 bg-green-900/30" /><span className="text-green-400">None (reviewed)</span></div>
         <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded border border-amber-600/70 bg-amber-900/40" /><span className="text-amber-400">Flip H / Flip V</span></div>

@@ -94,43 +94,19 @@ function parseXLSX(buffer) {
   return raw;
 }
 
-// ─── FTMO client-area "Trading Journal" export (.csv or .xlsx, identical layout) ───────────────
-// Header: Ticket,Open,Type,Volume,Symbol,Price,SL,TP,Close,Price,Swap,Commissions,Profit,Pips,Trade duration…
-// Two columns are both called "Price" (entry, then exit), so it MUST be read by position.
-// No account number anywhere in the file. Times are FTMO's server clock (EET/EEST), which is always
-// one hour ahead of Prague (CET/CEST); FTMO's trading day resets at Prague midnight, so every time
-// is shifted back one hour and stored as Prague time.
+// ─── FTMO export: no longer imported ─────────────────────────────────────────
+// Prop-firm features were removed from the journal (2026-12-09). The FTMO client-area export has
+// two columns both called "Price", so it would be misread by the generic parsers; it is recognised
+// by its header and refused with a plain message instead.
 const FTMO_EXPORT_HEAD = ['ticket', 'open', 'type', 'volume', 'symbol', 'price', 'sl', 'tp', 'close', 'price', 'swap', 'commissions', 'profit'];
-const FTMO_EXPORT_KEYS = ['Ticket', 'Open Time', 'Type', 'Volume', 'Symbol', 'Open Price', 'SL', 'TP', 'Close Time', 'Close Price', 'Swaps', 'Commission', 'Profit', 'Pips', 'Duration (s)'];
-
 function isFtmoExportHeader(headerRow) {
   const h = (headerRow || []).map(c => String(c ?? '').trim().toLowerCase());
   return FTMO_EXPORT_HEAD.every((name, i) => h[i] === name);
 }
-
-function serverToPrague(v) {
-  const m = String(v ?? '').trim().match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
-  if (!m) return v ? String(v).trim() : null;
-  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)) - 3600 * 1000);
-  return d.toISOString().replace('T', ' ').slice(0, 19);
-}
-
-function ftmoExportRows(arrays) {
-  return arrays.slice(1)
-    .filter(r => r && r.some(c => String(c ?? '').trim() !== ''))
-    .map(r => {
-      const o = {};
-      FTMO_EXPORT_KEYS.forEach((k, i) => { o[k] = r[i] === undefined || r[i] === null ? '' : r[i]; });
-      o['Ticket'] = String(o['Ticket']).trim();
-      o['Open Time'] = serverToPrague(o['Open Time']);
-      o['Close Time'] = serverToPrague(o['Close Time']);
-      return o;
-    });
-}
-
-// True when rows came from the FTMO export (used by the routes to enforce the FTMO rules).
-function isFtmoExportRows(rows) {
-  return rows.length > 0 && 'SL' in rows[0] && 'TP' in rows[0] && 'Duration (s)' in rows[0] && !('Login' in rows[0]);
+function refuseFtmoExport() {
+  const e = new Error('This is an FTMO export. Prop-firm accounts were removed from the journal, so FTMO files are no longer imported.');
+  e.status = 400;
+  throw e;
 }
 
 // ─── Parse any file (auto-detect CSV vs XLSX) ────────────────────────────────
@@ -139,28 +115,12 @@ function parseFile(buffer, originalname) {
   if (ext.endsWith('.xlsx') || ext.endsWith('.xls')) {
     const wb = XLSX.read(buffer, { type: 'buffer', cellDates: false });
     const arrays = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: true });
-    if (isFtmoExportHeader(arrays[0])) return ftmoExportRows(arrays);
+    if (isFtmoExportHeader(arrays[0])) refuseFtmoExport();
     return parseXLSX(buffer);
   }
   const arrays = parse(buffer.toString('utf-8'), { columns: false, skip_empty_lines: true, trim: true, relax_column_count: true });
-  if (isFtmoExportHeader(arrays[0])) return ftmoExportRows(arrays);
+  if (isFtmoExportHeader(arrays[0])) refuseFtmoExport();
   return parseCSV(buffer);
-}
-
-// ─── FTMO import guard ────────────────────────────────────────────────────────
-// The export names no account, so: an FTMO account must be picked, and the file name must contain
-// that account's login. Throws with a plain-English message otherwise.
-function assertFtmoImport(rows, filename, accountName) {
-  if (!isFtmoExportRows(rows)) throw new Error('This is not the FTMO Trading Journal export. Download it from the FTMO client area (Trading Journal → Export).');
-  if (!accountName) throw new Error('Pick which FTMO account these trades belong to. The file does not say.');
-  const acct = getDb().prepare('SELECT name, broker, broker_account_id FROM accounts WHERE name = ?').get(accountName);
-  if (!acct) throw new Error(`Account "${accountName}" does not exist.`);
-  if (acct.broker !== 'FTMO') throw new Error(`"${accountName}" is not an FTMO account.`);
-  const logins = String(acct.broker_account_id || '').split(',').map(x => x.trim()).filter(Boolean);
-  if (!logins.length) throw new Error(`"${accountName}" has no FTMO login saved. Add it in the login box on the Prop Management page, then import again.`);
-  const hit = logins.find(l => String(filename || '').includes(l));
-  if (!hit) throw new Error(`Rename the file so it contains this account's login (${logins.join(' or ')}), for example "${logins[logins.length - 1]}.csv". The file is called "${filename}", so there is no way to confirm it belongs to ${accountName}.`);
-  return { account: acct.name, login: hit };
 }
 
 // ─── Auto-detect broker Login IDs from raw rows ───────────────────────────────
@@ -183,8 +143,7 @@ function resolveAccount(loginId, broker) {
   const loginStr = String(loginId).trim();
   const brokerName = broker || 'Unknown';
 
-  // Exact match first; then a comma-separated list (FTMO issues a new login for every phase,
-  // so one journal account can carry "111,222,333").
+  // Exact match first; then a comma-separated list (one journal account can carry "111,222,333").
   const existing = db.prepare('SELECT name FROM accounts WHERE broker_account_id = ?').get(loginStr)
     || db.prepare("SELECT name FROM accounts WHERE ',' || REPLACE(broker_account_id, ' ', '') || ',' LIKE '%,' || ? || ',%'").get(loginStr);
   if (existing) return { name: existing.name, isNew: false };
@@ -703,9 +662,7 @@ function previewImport(rows, mapping, importFromDate, account) {
     }
 
     // Extract deposit/withdrawal balance rows before filtering.
-    // FTMO: skip them — the starting balance lives on the account (size) and phase resets are
-    // posted as corrections from Prop Management, so the report's balance rows would double count.
-    balance_rows = mapping.broker === 'FTMO' ? [] : extractEightCapBalanceRows(deduped, loginToAccount);
+    balance_rows = extractEightCapBalanceRows(deduped, loginToAccount);
     // Standard column mapping (MT5 Excel, custom)
     const all = applyMapping(deduped, mapping, loginToAccount);
     // Apply explicit account override to every trade if provided
@@ -864,7 +821,7 @@ module.exports = {
   previewImport, commitImport, commitAccountActivity,
   extractEightCapBalanceRows,
   detectLoginsFromRows, resolveAccount,
-  isFtmoExportRows, assertFtmoImport, classifyMarket,
+  classifyMarket,
   getDefaultMapping, getTradingViewMapping, getPresetMappings,
   getSavedMappings, saveMapping,
   EIGHTCAP_MT5_MAPPING, EIGHTCAP_TV_MAPPING,

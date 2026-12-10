@@ -83,7 +83,7 @@ function ImagePanel({ tab, onUpdate }) {
   return (
     <div className="flex flex-col flex-1 overflow-hidden">
       {/* Toolbar */}
-      <div className="flex items-center gap-2 px-4 py-2 border-b border-terminal-border bg-terminal-surface flex-shrink-0">
+      <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 px-3 lg:px-4 py-2 border-b border-terminal-border bg-terminal-surface flex-shrink-0">
         {/* Upload */}
         <button
           onClick={() => fileInputRef.current?.click()}
@@ -95,7 +95,7 @@ function ImagePanel({ tab, onUpdate }) {
         <input ref={fileInputRef} type="file" accept="image/*" className="hidden"
           onChange={e => loadFile(e.target.files[0])} />
 
-        <div className="w-px h-5 bg-terminal-border mx-1" />
+        <div className="hidden lg:block w-px h-5 bg-terminal-border mx-1" />
 
         {/* Flip buttons */}
         <button onClick={() => onUpdate({ flipH: !tab.flipH })} disabled={!tab.imageSrc}
@@ -152,7 +152,7 @@ function ImagePanel({ tab, onUpdate }) {
 
       {/* Image area */}
       <div
-        className={`flex-1 flex items-center justify-center overflow-hidden relative transition-colors ${
+        className={`flex-1 min-h-[40dvh] lg:min-h-0 flex items-center justify-center overflow-hidden relative transition-colors ${
           dragging ? 'bg-terminal-green/5 border-2 border-dashed border-terminal-green/50' : 'bg-terminal-bg'
         }`}
         onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}
@@ -169,9 +169,9 @@ function ImagePanel({ tab, onUpdate }) {
             }`}>
               <Upload className="w-8 h-8" />
             </div>
-            <div className="text-center">
-              <div className="text-sm font-mono text-terminal-muted">Drop a chart screenshot here</div>
-              <div className="text-xs font-mono text-terminal-dim mt-1">or click to browse — PNG, JPG, WebP</div>
+            <div className="text-center px-3 lg:px-0">
+              <div className="text-sm font-mono text-terminal-muted"><span className="hidden lg:inline">Drop a chart screenshot here</span><span className="lg:hidden">Tap to choose a chart screenshot</span></div>
+              <div className="text-xs font-mono text-terminal-dim mt-1"><span className="hidden lg:inline">or click to browse — </span>PNG, JPG, WebP</div>
             </div>
           </div>
         )}
@@ -230,7 +230,7 @@ function TabItem({ tab, isActive, onSelect, onClose, onRename, canClose }) {
       {!editing && (
         <button
           onClick={e => { e.stopPropagation(); setEditing(true); }}
-          className="opacity-0 group-hover:opacity-60 hover:!opacity-100 transition-opacity p-0.5 text-terminal-dim hover:text-terminal-text"
+          className="opacity-60 lg:opacity-0 lg:group-hover:opacity-60 hover:!opacity-100 transition-opacity p-1.5 lg:p-0.5 text-terminal-dim hover:text-terminal-text"
           title="Rename tab"
         >
           <Pencil className="w-2.5 h-2.5" />
@@ -239,7 +239,7 @@ function TabItem({ tab, isActive, onSelect, onClose, onRename, canClose }) {
       {canClose && !editing && (
         <button
           onClick={e => { e.stopPropagation(); onClose(); }}
-          className="opacity-0 group-hover:opacity-60 hover:!opacity-100 transition-opacity p-0.5 text-terminal-dim hover:text-terminal-red"
+          className="opacity-60 lg:opacity-0 lg:group-hover:opacity-60 hover:!opacity-100 transition-opacity p-1.5 lg:p-0.5 text-terminal-dim hover:text-terminal-red"
           title="Close tab"
         >
           <X className="w-2.5 h-2.5" />

@@ -351,10 +351,10 @@ export default function WithdrawalPlanPage() {
   const sc = draft.scenarios?.[activeScenario] ?? DEFAULT_SCENARIOS[activeScenario];
 
   return (
-    <div className="p-6 space-y-6 max-w-full">
+    <div className="p-3 lg:p-6 space-y-4 lg:space-y-6 max-w-full">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-lg font-mono font-semibold text-terminal-text">Withdrawal Plan</h1>
+          <h1 className="hidden lg:block text-lg font-mono font-semibold text-terminal-text">Withdrawal Plan</h1>
           <p className="text-xs font-mono text-terminal-muted mt-1">
             {isScenario ? 'Scenario — pure projection from a custom starting balance' : 'Forecast vs actual — compound growth tracker'}
           </p>
@@ -490,7 +490,7 @@ export default function WithdrawalPlanPage() {
         {/* Scenario inputs */}
         <div className="border-t border-terminal-border pt-4">
           <div className="stat-label mb-3">Growth Scenarios (% per day)</div>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {(draft.scenarios ?? DEFAULT_SCENARIOS).map((s, i) => (
               <div key={i} className="space-y-2">
                 <div className="flex items-center gap-2">
@@ -542,7 +542,7 @@ export default function WithdrawalPlanPage() {
                 <select
                   value={s}
                   onChange={ev => setChartStart(Number(ev.target.value))}
-                  className="input-field text-xs py-0.5 px-2 h-6 w-auto"
+                  className="input-field text-xs py-0.5 px-2 h-8 lg:h-6 w-auto"
                 >
                   {weekOpts.map(n => <option key={n} value={n}>W{n}</option>)}
                 </select>
@@ -550,7 +550,7 @@ export default function WithdrawalPlanPage() {
                 <select
                   value={e}
                   onChange={ev => setChartEnd(Number(ev.target.value))}
-                  className="input-field text-xs py-0.5 px-2 h-6 w-auto"
+                  className="input-field text-xs py-0.5 px-2 h-8 lg:h-6 w-auto"
                 >
                   {weekOpts.map(n => <option key={n} value={n}>W{n}</option>)}
                 </select>
@@ -558,7 +558,7 @@ export default function WithdrawalPlanPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
               {/* ── Chart A: Weekly P&L Bars ── */}
               <div className="card p-4">
@@ -648,13 +648,16 @@ export default function WithdrawalPlanPage() {
       {/* ── Main Table ────────────────────────────────────────────────────── */}
       {weeks.length > 0 && (
         <div className="card overflow-hidden">
-          <div className="overflow-auto max-h-[80vh]">
-            <table className="w-full text-left text-xs font-mono">
+          <div className="overflow-auto max-h-[70vh] lg:max-h-[80vh]">
+            <table className="w-full min-w-[880px] lg:min-w-0 text-left text-xs font-mono max-lg:[&_td]:px-2 max-lg:[&_th]:px-2">
               <thead className="bg-terminal-surface border-b border-terminal-border sticky top-0 z-10">
                 {/* ── Group header row — all same neutral dark style, gray dividers ── */}
                 <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-                  <th colSpan={3} className="px-3 py-1.5 text-center text-[11px] font-semibold uppercase tracking-widest text-[#aaa]"
+                  <th colSpan={3} className="hidden lg:table-cell px-3 py-1.5 text-center text-[11px] font-semibold uppercase tracking-widest text-[#aaa]"
                     style={{ background: '#1c1c1c', border: '1px solid rgba(255,255,255,0.12)' }}>Timeframe</th>
+                  {/* Phone: month and dates fold into one week column that stays pinned while the numbers scroll */}
+                  <th className="lg:hidden sticky left-0 z-20 px-3 py-1.5 text-left text-[11px] font-semibold uppercase tracking-widest text-[#aaa]"
+                    style={{ background: '#1c1c1c', border: '1px solid rgba(255,255,255,0.12)' }}>Week</th>
                   <th colSpan={4} className="px-3 py-1.5 text-center text-[11px] font-semibold uppercase tracking-widest text-[#aaa]"
                     style={{ background: '#1c1c1c', border: '1px solid rgba(255,255,255,0.12)' }}>{sc?.label} ({sc?.dailyPct}%/day) Projection</th>
                   <th colSpan={5} className="px-3 py-1.5 text-center text-[11px] font-semibold uppercase tracking-widest text-[#aaa]"
@@ -662,9 +665,9 @@ export default function WithdrawalPlanPage() {
                 </tr>
                 {/* ── Column header row ── */}
                 <tr>
-                  <th className="table-header w-20">Month</th>
-                  <th className="table-header w-12">Wk</th>
-                  <th className="table-header">Dates</th>
+                  <th className="table-header w-20 hidden lg:table-cell">Month</th>
+                  <th className="table-header w-12 max-lg:w-24 max-lg:sticky max-lg:left-0 max-lg:z-20 max-lg:bg-terminal-surface">Wk</th>
+                  <th className="table-header hidden lg:table-cell">Dates</th>
                   <th className="table-header text-right border-l-2 border-[#444]" style={{ color: sc?.color }}>Start</th>
                   <th className="table-header text-right" style={{ color: sc?.color }}>Growth</th>
                   <th className="table-header text-right" style={{ color: sc?.color }}>Gross Bal</th>
@@ -693,10 +696,13 @@ export default function WithdrawalPlanPage() {
 
                       return (
                         <tr key={w.weekNum}
-                          className={`border-b border-terminal-border/40 hover:bg-terminal-hover/30 transition-colors ${!w.isPast ? 'opacity-40' : ''}`}>
-                          <td className="table-cell text-terminal-muted">{wi === 0 ? <span className="text-terminal-text">{month}</span> : ''}</td>
-                          <td className="table-cell text-terminal-dim">W{w.weekNum}</td>
-                          <td className="table-cell text-terminal-muted text-[10px]">{fmtShort(w.weekStart)} – {fmtShort(w.weekEnd)}</td>
+                          className={`border-b border-terminal-border/40 hover:bg-terminal-hover/30 transition-colors ${!w.isPast ? 'lg:opacity-40 max-lg:[&>td:not(.wk-pin)]:opacity-40' : ''}`}>
+                          <td className="table-cell text-terminal-muted hidden lg:table-cell">{wi === 0 ? <span className="text-terminal-text">{month}</span> : ''}</td>
+                          <td className="wk-pin table-cell text-terminal-dim max-lg:sticky max-lg:left-0 max-lg:z-[5] max-lg:bg-terminal-card max-lg:border-r max-lg:border-terminal-border">
+                            <span className="max-lg:text-terminal-text max-lg:font-semibold">W{w.weekNum}</span>
+                            <span className="lg:hidden block text-[9px] text-terminal-muted whitespace-nowrap mt-0.5">{fmtShort(w.weekStart)} – {fmtShort(w.weekEnd)}</span>
+                          </td>
+                          <td className="table-cell whitespace-nowrap lg:whitespace-normal text-terminal-muted text-[10px] hidden lg:table-cell">{fmtShort(w.weekStart)} – {fmtShort(w.weekEnd)}</td>
                           {/* Forecast — START | GROWTH | GROSS BAL | EXTRACTED */}
                           <td className="table-cell text-right border-l-2 border-[#444] text-terminal-muted">{fmtMoney(f.startBal, true)}</td>
                           <td className="table-cell text-right text-terminal-text">{fmtMoney(f.growth)}</td>
@@ -705,7 +711,7 @@ export default function WithdrawalPlanPage() {
                             {w.isWithdrawalActive ? fmtMoney(f.withdrawal) : <span className="text-terminal-dim text-[10px]">reinvesting</span>}
                           </td>
                           {/* Actuals */}
-                          <td className={`table-cell text-right border-l-2 border-[#444] font-semibold ${
+                          <td className={`table-cell whitespace-nowrap lg:whitespace-normal text-right border-l-2 border-[#444] font-semibold ${
                             !w.hasActualTrades ? 'text-terminal-muted' : w.actualPnl >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
                             {w.hasActualTrades ? fmtMoney(w.actualPnl) : '—'}
                             {w.tradeCount != null && <span className="text-[9px] text-terminal-muted ml-1">({w.wins}W/{w.losses}L)</span>}
@@ -727,22 +733,22 @@ export default function WithdrawalPlanPage() {
                                   }}
                                   className="w-20 bg-terminal-surface border border-terminal-amber/60 rounded px-1 py-0.5 text-right text-xs font-mono text-terminal-amber" />
                                 <button onClick={() => saveExtractedOverride(w.weekNum, editingExtracted.value)}
-                                  className="text-terminal-green hover:text-green-400"><Check className="w-3 h-3" /></button>
+                                  className="p-2 -my-2 lg:p-0 lg:my-0 text-terminal-green hover:text-green-400"><Check className="w-3 h-3" /></button>
                                 <button onClick={() => setEditingExtracted(null)}
-                                  className="text-terminal-red hover:text-red-400"><X className="w-3 h-3" /></button>
+                                  className="p-2 -my-2 lg:p-0 lg:my-0 text-terminal-red hover:text-red-400"><X className="w-3 h-3" /></button>
                               </span>
                             ) : (
                               <span className="flex items-center justify-end gap-1 group">
                                 <span>{w.actualWithdrawal > 0 ? fmtMoney(w.actualWithdrawal) : <span className="text-terminal-dim">—</span>}</span>
                                 {w.isPast && (
-                                  <span className="flex gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                                  <span className="flex gap-0.5 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                                     <button title="Edit extracted amount"
                                       onClick={() => setEditingExtracted({ weekNum: w.weekNum, value: w.actualWithdrawal || 0 })}
-                                      className="text-terminal-muted hover:text-terminal-amber"><Pencil className="w-2.5 h-2.5" /></button>
+                                      className="p-2 -my-2 lg:p-0 lg:my-0 text-terminal-muted hover:text-terminal-amber"><Pencil className="w-2.5 h-2.5" /></button>
                                     {w.hasManualOverride && (
                                       <button title="Clear override (revert to auto)"
                                         onClick={() => clearExtractedOverride(w.weekNum)}
-                                        className="text-terminal-muted hover:text-terminal-red"><X className="w-2.5 h-2.5" /></button>
+                                        className="p-2 -my-2 lg:p-0 lg:my-0 text-terminal-muted hover:text-terminal-red"><X className="w-2.5 h-2.5" /></button>
                                     )}
                                   </span>
                                 )}
@@ -765,7 +771,10 @@ export default function WithdrawalPlanPage() {
                     }),
                     // Monthly summary — START and ACTUAL P&L get their own cells so divider lines stay unbroken
                     <tr key={`m-${month}`} className="border-b-2 border-terminal-border bg-terminal-surface/50">
-                      <td colSpan={3} className="table-cell font-semibold text-terminal-text">{month} — Monthly Income</td>
+                      <td colSpan={3} className="table-cell font-semibold text-terminal-text hidden lg:table-cell">{month} — Monthly Income</td>
+                      <td className="lg:hidden table-cell font-semibold text-terminal-text sticky left-0 z-[5] bg-terminal-surface border-r border-terminal-border whitespace-nowrap">
+                        {String(month).slice(0, 3)} <span className="block text-[9px] font-normal text-terminal-muted">month total</span>
+                      </td>
                       <td className="table-cell border-l-2 border-[#444]" />
                       <td className="table-cell text-right font-semibold" style={{ color: sc?.color }}>{fmtMoney(fcstGrowth)}</td>
                       <td className="table-cell text-right" />{/* Gross Bal — no sum */}

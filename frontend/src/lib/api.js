@@ -141,6 +141,10 @@ export const createMistakeType  = (data)     => api.post('/mistake-types', data)
 export const updateMistakeType  = (id, data) => api.put(`/mistake-types/${id}`, data).then(r => r.data);
 export const deleteMistakeType  = (id)       => api.delete(`/mistake-types/${id}`).then(r => r.data);
 
+// Phone access (answers only on the computer that runs the journal)
+export const getPhoneInfo      = () => api.get('/phone/info').then(r => r.data);
+export const newPhonePasscode  = () => api.post('/phone/new-passcode').then(r => r.data);
+
 // Gold Metal Alchemist
 
 

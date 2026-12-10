@@ -1,14 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
-import { Check, Plus, Trash2, AlertTriangle, X, Pencil, Save, RefreshCw } from 'lucide-react';
+import { Check, Plus, Trash2, AlertTriangle, X, Pencil, Save, RefreshCw, Smartphone, Copy, Eye, EyeOff } from 'lucide-react';
 import { getSettings, updateSettings, getAccounts, deleteAccount, getMistakeTypes, createMistakeType, updateMistakeType, deleteMistakeType, postBalanceCorrection, getAccountActivity, deleteAccountActivity } from '../lib/api';
-import api from '../lib/api';
-import { Link } from 'react-router-dom';
-import NewFtmoAccountForm from '../components/prop/NewFtmoAccountForm';
-import { findPropAccountByJournalId, removePropAccountByJournalId } from '../lib/propStore';
+import api, { getPhoneInfo, newPhonePasscode } from '../lib/api';
 import { getAccountRisk, addAccountRisk, deleteAccountRisk } from '../lib/api';
-import { PRODUCTS } from '../lib/propRules';
 
-const BROKERS = ['EightCap', 'FTMO', 'MetaTrader 5', 'IC Markets', 'Pepperstone', 'Other'];
+const BROKERS = ['EightCap', 'MetaTrader 5', 'IC Markets', 'Pepperstone', 'Other'];
 
 // ── Standard risk per trade (1R) with effective-from dates ───────────────────
 function RiskRows({ accountId }) {
@@ -35,13 +31,13 @@ function RiskRows({ accountId }) {
             <div key={r.id} className="flex items-center gap-3 text-xs font-mono">
               <span className="text-terminal-text">${Number(r.risk_usd).toLocaleString()}</span>
               <span className="text-terminal-muted">from {r.effective_from}</span>
-              <button onClick={() => remove(r.id)} className="text-terminal-dim hover:text-terminal-red" title="Remove"><Trash2 className="w-3 h-3" /></button>
+              <button onClick={() => remove(r.id)} className="p-2 lg:p-0 text-terminal-dim hover:text-terminal-red" title="Remove"><Trash2 className="w-3 h-3" /></button>
             </div>
           ))}
         </div>
       )}
       <div className="flex items-center gap-2 flex-wrap">
-        <input type="number" min="0" step="50" value={amt} onChange={e => setAmt(e.target.value)} placeholder="e.g. 2000" className="input-field text-xs py-1 w-28" />
+        <input type="number" min="0" step="50" value={amt} onChange={e => setAmt(e.target.value)} placeholder="e.g. 2000" className="input-field text-xs py-1 w-24 lg:w-28" />
         <span className="text-xs font-mono text-terminal-muted">from</span>
         <input type="date" value={from} onChange={e => setFrom(e.target.value)} className="input-field text-xs py-1 w-40" />
         <button onClick={add} className="flex items-center gap-1 px-2.5 py-1 rounded bg-terminal-green/10 border border-terminal-green/30 text-terminal-green text-xs font-mono hover:bg-terminal-green/20"><Save className="w-3 h-3" /> Add</button>
@@ -101,7 +97,7 @@ function MistakeTypesCard() {
   };
 
   return (
-    <div className="card p-5 space-y-4">
+    <div className="card p-4 lg:p-5 space-y-4">
       <div className="stat-label">Mistake Types</div>
       <p className="text-xs font-mono text-terminal-muted">
         These appear in Key Lessons when logging a bad trade. Add your own to match your specific patterns.
@@ -120,7 +116,7 @@ function MistakeTypesCard() {
         {types.map(mt => (
           <div key={mt.id}>
             {editing?.id === mt.id ? (
-              <div className="flex items-center gap-2 px-3 py-2 rounded border border-terminal-border bg-terminal-surface">
+              <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 px-3 py-2 rounded border border-terminal-border bg-terminal-surface">
                 <div className="w-4 h-4 rounded-full flex-shrink-0 border border-white/20" style={{ backgroundColor: editing.color }} />
                 <input
                   value={editing.name}
@@ -128,12 +124,12 @@ function MistakeTypesCard() {
                   onKeyDown={e => e.key === 'Enter' && handleUpdate()}
                   className="input-field text-sm flex-1 py-1"
                 />
-                <div className="flex gap-1">
+                <div className="flex flex-wrap lg:flex-nowrap gap-2 lg:gap-1 w-full lg:w-auto">
                   {PRESET_COLORS.map(c => (
                     <button
                       key={c}
                       onClick={() => setEditing(ev => ({ ...ev, color: c }))}
-                      className="w-4 h-4 rounded-full transition-transform hover:scale-125 flex-shrink-0"
+                      className="w-6 h-6 lg:w-4 lg:h-4 rounded-full transition-transform hover:scale-125 flex-shrink-0"
                       style={{ backgroundColor: c, outline: editing.color === c ? `2px solid ${c}` : 'none', outlineOffset: 2 }}
                     />
                   ))}
@@ -142,18 +138,18 @@ function MistakeTypesCard() {
                 <button onClick={() => setEditing(null)} className="text-terminal-dim text-xs font-mono px-2 py-1 hover:bg-terminal-hover/20 rounded">Cancel</button>
               </div>
             ) : (
-              <div className="flex items-center justify-between px-3 py-2 rounded border border-terminal-border bg-terminal-surface group">
+              <div className="flex items-center justify-between gap-2 lg:gap-0 px-3 py-2 rounded border border-terminal-border bg-terminal-surface group">
                 <div className="flex items-center gap-2.5">
                   <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: mt.color }} />
                   <span className="text-sm font-mono text-terminal-text">{mt.name}</span>
                 </div>
-                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="flex items-center gap-1 flex-shrink-0 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
                   <button onClick={() => setEditing({ id: mt.id, name: mt.name, color: mt.color })}
-                    className="p-1 text-terminal-dim hover:text-terminal-text transition-colors">
+                    className="p-2 lg:p-1 text-terminal-dim hover:text-terminal-text transition-colors">
                     <Pencil className="w-3.5 h-3.5" />
                   </button>
                   <button onClick={() => handleDelete(mt.id)}
-                    className="p-1 text-terminal-dim hover:text-terminal-red transition-colors">
+                    className="p-2 lg:p-1 text-terminal-dim hover:text-terminal-red transition-colors">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -180,17 +176,17 @@ function MistakeTypesCard() {
             Add
           </button>
         </div>
-        <div className="flex gap-1.5 flex-wrap">
+        <div className="flex gap-2 lg:gap-1.5 flex-wrap">
           {PRESET_COLORS.map(c => (
             <button
               key={c}
               onClick={() => setColor(c)}
-              className="w-5 h-5 rounded-full transition-transform hover:scale-125"
+              className="w-7 h-7 lg:w-5 lg:h-5 rounded-full transition-transform hover:scale-125"
               style={{ backgroundColor: c, outline: color === c ? `2px solid ${c}` : 'none', outlineOffset: 2 }}
             />
           ))}
         </div>
-        <p className="text-[10px] font-mono text-terminal-dim">Press Enter or click Add · Pick a colour for the badge · Hover a type to edit or delete</p>
+        <p className="text-[10px] font-mono text-terminal-dim">Press Enter or <span className="lg:hidden">tap</span><span className="hidden lg:inline">click</span> Add · Pick a colour for the badge<span className="hidden lg:inline"> · Hover a type to edit or delete</span></p>
       </div>
     </div>
   );
@@ -220,7 +216,7 @@ function StrategiesCard({ settings, setSettings }) {
   const removeStrategy = (name) => update(strategies.filter(s => s !== name));
 
   return (
-    <div className="card p-5 space-y-4">
+    <div className="card p-4 lg:p-5 space-y-4">
       <div className="stat-label">Strategies</div>
       <p className="text-xs font-mono text-terminal-muted">
         These appear in the Trade Journal review panel and Trade Log filter. Add your playbook names here.
@@ -232,11 +228,11 @@ function StrategiesCard({ settings, setSettings }) {
           <div className="text-xs font-mono text-terminal-dim py-1">No strategies yet — add one below.</div>
         )}
         {strategies.map(name => (
-          <div key={name} className="flex items-center justify-between px-3 py-2 rounded border border-terminal-border bg-terminal-surface">
+          <div key={name} className="flex items-center justify-between gap-2 lg:gap-0 px-3 py-2 rounded border border-terminal-border bg-terminal-surface">
             <span className="text-sm font-mono text-terminal-text">{name}</span>
             <button
               onClick={() => removeStrategy(name)}
-              className="p-1 text-terminal-dim hover:text-terminal-red transition-colors"
+              className="p-2 lg:p-1 flex-shrink-0 text-terminal-dim hover:text-terminal-red transition-colors"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -270,7 +266,7 @@ function StrategiesCard({ settings, setSettings }) {
 function ConfirmModal({ message, onConfirm, onCancel }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="bg-terminal-card border border-terminal-border rounded-lg p-6 max-w-sm w-full shadow-2xl space-y-4">
+      <div className="bg-terminal-card border border-terminal-border rounded-lg p-4 lg:p-6 max-w-sm w-full mx-3 lg:mx-0 max-h-[90dvh] overflow-y-auto shadow-2xl space-y-4">
         <div className="flex items-center gap-3">
           <AlertTriangle className="w-5 h-5 text-terminal-red flex-shrink-0" />
           <p className="text-sm font-mono text-terminal-text">{message}</p>
@@ -308,7 +304,7 @@ function NewsCurrenciesCard() {
   };
 
   return (
-    <div className="card p-5 space-y-4">
+    <div className="card p-4 lg:p-5 space-y-4">
       <div className="stat-label">News Calendar Currencies</div>
       <p className="text-xs font-mono text-terminal-muted">
         Choose which currencies appear as ⚡ news indicators on your Trading Calendar.
@@ -348,6 +344,78 @@ function NewsCurrenciesCard() {
         News data is fetched from Forex Factory via nfs.faireconomy.media and cached locally.
         Current &amp; next week data refreshes every 30 minutes. Historical months build up over time.
       </p>
+    </div>
+  );
+}
+
+// ── Phone Access Card ───────────────────────────────────────────────────────
+// Shows the two things the phone app asks for once: where the journal lives and its passcode.
+// The server only answers these on the computer that runs the journal, so the card does not
+// appear when Settings is opened from the phone itself.
+function PhoneAccessCard() {
+  const [info, setInfo]       = useState(null);
+  const [show, setShow]       = useState(false);
+  const [copied, setCopied]   = useState('');
+  const [armNew, setArmNew]   = useState(false);
+
+  useEffect(() => { getPhoneInfo().then(setInfo).catch(() => setInfo(null)); }, []);
+  if (!info) return null;
+
+  const copy = (what, text) => {
+    navigator.clipboard?.writeText(text).then(() => { setCopied(what); setTimeout(() => setCopied(''), 1500); }).catch(() => {});
+  };
+  const makeNew = async () => {
+    if (!armNew) { setArmNew(true); setTimeout(() => setArmNew(false), 4000); return; }
+    setArmNew(false);
+    try { const r = await newPhonePasscode(); setInfo(i => ({ ...i, passcode: r.passcode })); setShow(true); } catch (_) {}
+  };
+  const masked = info.passcode.replace(/[A-Z0-9]/g, '•');
+
+  return (
+    <div className="card p-4 lg:p-5 space-y-4">
+      <div className="stat-label flex items-center gap-2"><Smartphone className="w-3.5 h-3.5" /> Phone access</div>
+      <p className="text-xs font-mono text-terminal-muted leading-relaxed">
+        The Trading Journal app on your phone opens this same journal. It asks for two things, once: the address below and the passcode.
+        This computer has to be on with Trading Journal open.
+      </p>
+
+      <div className="space-y-2">
+        <div className="text-xs font-mono text-terminal-text font-semibold">1. Address</div>
+        {info.addresses.length === 0 && (
+          <div className="text-xs font-mono text-terminal-amber">This computer is not on a network right now, so there is no address to give the phone.</div>
+        )}
+        {info.addresses.map(a => (
+          <div key={a.url} className="flex items-center gap-2 flex-wrap">
+            <code className={`text-xs font-mono px-2 py-1.5 rounded border break-all ${a.best ? 'border-terminal-green/50 text-terminal-green' : 'border-terminal-border text-terminal-muted'}`}>{a.url}</code>
+            <button onClick={() => copy(a.url, a.url)} className="btn-ghost flex items-center gap-1.5 py-1 px-2 text-xs">
+              {copied === a.url ? <><Check className="w-3 h-3" /> Copied</> : <><Copy className="w-3 h-3" /> Copy</>}
+            </button>
+            <span className="text-[11px] font-mono text-terminal-muted">{a.best ? '★ Use this one. ' : ''}{a.where}</span>
+          </div>
+        ))}
+        {!info.tailscale && (
+          <div className="text-[11px] font-mono text-terminal-muted">Tailscale is not running on this computer, so the phone can only reach the journal on the same Wi-Fi.</div>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <div className="text-xs font-mono text-terminal-text font-semibold">2. Passcode</div>
+        <div className="flex items-center gap-2 flex-wrap">
+          <code className="text-sm font-mono px-3 py-1.5 rounded border border-terminal-border text-terminal-text tracking-wider">{show ? info.passcode : masked}</code>
+          <button onClick={() => setShow(s => !s)} className="btn-ghost flex items-center gap-1.5 py-1 px-2 text-xs">
+            {show ? <><EyeOff className="w-3 h-3" /> Hide</> : <><Eye className="w-3 h-3" /> Show</>}
+          </button>
+          <button onClick={() => copy('passcode', info.passcode)} className="btn-ghost flex items-center gap-1.5 py-1 px-2 text-xs">
+            {copied === 'passcode' ? <><Check className="w-3 h-3" /> Copied</> : <><Copy className="w-3 h-3" /> Copy</>}
+          </button>
+        </div>
+        <div className="flex items-center gap-3 flex-wrap">
+          <button onClick={makeNew} className={`btn-ghost py-1 px-2 text-xs ${armNew ? 'border-terminal-red text-terminal-red' : ''}`}>
+            {armNew ? 'Click again to replace it' : 'Make a new passcode'}
+          </button>
+          <span className="text-[11px] font-mono text-terminal-muted">A new passcode signs out every phone that used the old one.</span>
+        </div>
+      </div>
     </div>
   );
 }
@@ -396,7 +464,7 @@ function CheckForUpdatesCard() {
   const showBar = status === 'downloading' && progress;
 
   return (
-    <div className="card p-5 space-y-3">
+    <div className="card p-4 lg:p-5 space-y-3">
       <div className="stat-label">App Updates</div>
       <p className="text-xs font-mono text-terminal-muted">
         The app checks for updates automatically every 15 minutes. You can also check manually below.
@@ -580,7 +648,6 @@ export default function SettingsPage() {
   const handleDeleteAccount = async (accountId, accountName) => {
     try {
       const res = await deleteAccount(accountId);
-      removePropAccountByJournalId(accountId); // drop the Prop Management tracker entry tied to it, if any
       setActionResult(`✓ Deleted account "${accountName}" and ${res.tradesDeleted} trades`);
       setTimeout(() => setActionResult(''), 5000);
       refreshAccounts();
@@ -591,7 +658,7 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="p-6 max-w-2xl space-y-6">
+    <div className="p-3 lg:p-6 max-w-2xl space-y-4 lg:space-y-6 max-lg:[&>h1+*]:!mt-0">
       {confirm && (
         <ConfirmModal
           message={
@@ -610,16 +677,16 @@ export default function SettingsPage() {
         />
       )}
 
-      <h1 className="text-lg font-mono font-semibold text-terminal-text">Settings</h1>
+      <h1 className="hidden lg:block text-lg font-mono font-semibold text-terminal-text">Settings</h1>
 
       {actionResult && (
-        <div className={`text-xs font-mono px-3 py-2 rounded border ${actionResult.startsWith('✓') ? 'bg-green-950 border-green-800 text-terminal-green' : 'bg-red-950 border-red-900 text-terminal-red'}`}>
+        <div className={`text-xs font-mono px-3 py-2 rounded border break-words lg:break-normal ${actionResult.startsWith('✓') ? 'bg-green-950 border-green-800 text-terminal-green' : 'bg-red-950 border-red-900 text-terminal-red'}`}>
           {actionResult}
         </div>
       )}
 
       {/* ── ACCOUNTS ────────────────────────────────────────────────────── */}
-      <div className="card p-5 space-y-4">
+      <div className="card p-4 lg:p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div className="stat-label">Accounts</div>
           <button onClick={() => setShowAddAccount(v => !v)} className="btn-ghost flex items-center gap-1.5 py-1.5 text-xs">
@@ -629,21 +696,9 @@ export default function SettingsPage() {
 
         {/* Add Account Form */}
         {showAddAccount && (
-          <div className="bg-terminal-surface border border-terminal-border rounded p-4 space-y-3">
+          <div className="bg-terminal-surface border border-terminal-border rounded p-3 lg:p-4 space-y-3">
             <div className="stat-label">New Account</div>
-            {newAccount.broker === 'FTMO' ? (
-              <>
-                <div>
-                  <label className="text-xs font-mono text-terminal-muted block mb-1">Broker</label>
-                  <select value={newAccount.broker} onChange={e => setNewAccount(a => ({ ...a, broker: e.target.value }))} className="select-field text-xs py-1.5 w-full max-w-xs">
-                    {BROKERS.map(b => <option key={b}>{b}</option>)}
-                  </select>
-                </div>
-                <NewFtmoAccountForm compact onCreate={() => { setShowAddAccount(false); setNewAccount({ name: '', broker: 'EightCap', currency: 'USD', initial_deposit: '', deposit_date: '' }); refreshAccounts(); }} onCancel={() => setShowAddAccount(false)} />
-              </>
-            ) : (
-            <>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-mono text-terminal-muted block mb-1">Account Name *</label>
                 <input
@@ -676,30 +731,22 @@ export default function SettingsPage() {
               <button onClick={handleAddAccount} className="btn-primary text-xs py-1.5">Save Account</button>
               <button onClick={() => setShowAddAccount(false)} className="btn-ghost text-xs py-1.5">Cancel</button>
             </div>
-            </>
-            )}
           </div>
         )}
 
         {/* Account List */}
         {accounts.map(a => (
-          <div key={a.id} className="border border-terminal-border rounded p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <div>
+          <div key={a.id} className="border border-terminal-border rounded p-3 lg:p-4 space-y-3">
+            <div className="flex items-center justify-between gap-3 lg:gap-0">
+              <div className="min-w-0 break-words lg:min-w-[auto] lg:break-normal">
                 <div className="text-sm font-mono font-semibold text-terminal-text">{a.name}</div>
                 <div className="text-xs font-mono text-terminal-muted">{a.broker} · {a.currency}{a.broker_account_id ? ` · login ${a.broker_account_id}` : ''}</div>
-                {a.broker === 'FTMO' && (() => { const p = findPropAccountByJournalId(a.id); return (
-                  <div className="text-xs font-mono text-terminal-muted mt-1">
-                    {p ? `${PRODUCTS[p.product]?.label || p.product} · ${p.failed ? 'failed' : PRODUCTS[p.product]?.phases[p.phaseIndex]?.label} · started ${p.startDate}` : 'not tracked on Prop Management yet'}
-                    {' · '}<Link to="/prop-management" className="text-amber-400 hover:underline">Open Prop Management</Link>
-                  </div>
-                ); })()}
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 flex-shrink-0">
                 <span className="badge-open">Active</span>
                 <button
                   onClick={() => setConfirm({ type: 'delete-account', account: a.name, accountId: a.id })}
-                  className="p-1 text-terminal-dim hover:text-terminal-red transition-colors"
+                  className="p-2 lg:p-1 text-terminal-dim hover:text-terminal-red transition-colors"
                   title="Delete account"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -707,8 +754,8 @@ export default function SettingsPage() {
               </div>
             </div>
             {/* Starting balance editor */}
-            <div className="flex items-center gap-2 pt-2">
-              <label className="text-xs font-mono text-terminal-muted w-36 flex-shrink-0">Starting Balance ($)</label>
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 pt-2">
+              <label className="text-xs font-mono text-terminal-muted w-full sm:w-36 flex-shrink-0">Starting Balance ($)</label>
               <input
                 type="number"
                 value={editDeposit[a.id] !== undefined ? editDeposit[a.id] : (a.initial_deposit || '')}
@@ -732,7 +779,7 @@ export default function SettingsPage() {
                 <div className="text-[10px] font-mono text-terminal-amber uppercase tracking-widest">Balance Correction</div>
                 <button
                   onClick={() => loadCorrectionHistory(a.name)}
-                  className="text-[10px] font-mono text-terminal-dim hover:text-terminal-text transition-colors"
+                  className="p-2 -m-2 lg:p-0 lg:m-0 text-[10px] font-mono text-terminal-dim hover:text-terminal-text transition-colors"
                 >
                   View History
                 </button>
@@ -778,17 +825,17 @@ export default function SettingsPage() {
                     <div className="text-[10px] font-mono text-terminal-dim">No corrections on record.</div>
                   )}
                   {correctionHistory[a.name].map(entry => (
-                    <div key={entry.id} className="flex items-center justify-between px-2 py-1 rounded bg-terminal-surface border border-terminal-border/50">
-                      <div className="flex items-center gap-3">
-                        <span className={`text-xs font-mono font-semibold ${entry.amount >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
+                    <div key={entry.id} className="flex items-center justify-between gap-2 lg:gap-0 px-2 py-1 rounded bg-terminal-surface border border-terminal-border/50">
+                      <div className="flex items-center gap-3 min-w-0 lg:min-w-[auto]">
+                        <span className={`text-xs font-mono font-semibold flex-shrink-0 ${entry.amount >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
                           {entry.amount >= 0 ? '+' : ''}{Number(entry.amount).toFixed(2)}
                         </span>
-                        <span className="text-[10px] font-mono text-terminal-muted">{entry.date}</span>
+                        <span className="text-[10px] font-mono text-terminal-muted flex-shrink-0">{entry.date}</span>
                         {entry.notes && <span className="text-[10px] font-mono text-terminal-dim italic truncate max-w-[160px]">{entry.notes}</span>}
                       </div>
                       <button
                         onClick={() => handleDeleteCorrection(entry.id, a.name)}
-                        className="p-1 text-terminal-dim hover:text-terminal-red transition-colors"
+                        className="p-2 lg:p-1 flex-shrink-0 text-terminal-dim hover:text-terminal-red transition-colors"
                         title="Delete this correction"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -799,17 +846,17 @@ export default function SettingsPage() {
               )}
             </div>
 
-            <div className="flex gap-2 pt-1 border-t border-terminal-border/50">
+            <div className="flex flex-wrap lg:flex-nowrap gap-x-2 gap-y-0 lg:gap-2 pt-1 border-t border-terminal-border/50">
               <button
                 onClick={() => setConfirm({ type: 'noise', account: a.name })}
-                className="text-xs font-mono text-terminal-amber hover:text-amber-400 transition-colors flex items-center gap-1"
+                className="py-1.5 lg:py-0 text-xs font-mono text-terminal-amber hover:text-amber-400 transition-colors flex items-center gap-1"
               >
                 <Trash2 className="w-3 h-3" /> Remove SL/TP Noise
               </button>
-              <span className="text-terminal-border">·</span>
+              <span className="py-1.5 lg:py-0 text-terminal-border">·</span>
               <button
                 onClick={() => setConfirm({ type: 'clear', account: a.name })}
-                className="text-xs font-mono text-terminal-red hover:text-red-400 transition-colors flex items-center gap-1"
+                className="py-1.5 lg:py-0 text-xs font-mono text-terminal-red hover:text-red-400 transition-colors flex items-center gap-1"
               >
                 <Trash2 className="w-3 h-3" /> Clear All Trades
               </button>
@@ -821,7 +868,7 @@ export default function SettingsPage() {
         <div className="pt-2 border-t border-terminal-border">
           <button
             onClick={() => setConfirm({ type: 'noise', account: 'All' })}
-            className="text-xs font-mono text-terminal-amber hover:text-amber-400 transition-colors flex items-center gap-1.5"
+            className="py-1.5 lg:py-0 text-xs font-mono text-terminal-amber hover:text-amber-400 transition-colors flex items-center gap-1.5"
           >
             <Trash2 className="w-3 h-3" /> Remove SL/TP Noise — All Accounts
           </button>
@@ -832,10 +879,10 @@ export default function SettingsPage() {
       <NewsCurrenciesCard />
 
       {/* ── TRADING CONFIG ───────────────────────────────────────────────── */}
-      <div className="card p-5 space-y-4">
+      <div className="card p-4 lg:p-5 space-y-4">
         <div className="stat-label">Trading Configuration</div>
         <div className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
             <div>
               <label className="text-sm font-mono text-terminal-text">Journal Name</label>
               <div className="text-[10px] font-mono text-terminal-dim mt-0.5">Updates sidebar instantly</div>
@@ -849,7 +896,7 @@ export default function SettingsPage() {
                 window.dispatchEvent(new CustomEvent('journal-name-changed', { detail: name }));
               }}
               placeholder="e.g. Mike's Journal"
-              className="input-field text-xs py-1.5 w-48"
+              className="input-field text-xs py-1.5 w-full sm:w-48"
             />
           </div>
           <div className="flex items-center justify-between">
@@ -863,10 +910,10 @@ export default function SettingsPage() {
               onChange={e => setSettings(s => ({ ...s, withdrawal_pct: String(parseFloat(e.target.value) / 100) }))}
               className="input-field text-xs py-1.5 w-24 text-center" min="1" max="100" />
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col items-stretch gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-0">
             <label className="text-sm font-mono text-terminal-text">Synology Sync Path</label>
             <input value={settings.synology_path || ''} onChange={e => setSettings(s => ({ ...s, synology_path: e.target.value }))}
-              placeholder="/Volumes/Synology/..." className="input-field text-xs py-1.5 w-64" />
+              placeholder="/Volumes/Synology/..." className="input-field text-xs py-1.5 w-full sm:w-64" />
           </div>
         </div>
       </div>
@@ -876,6 +923,9 @@ export default function SettingsPage() {
 
       {/* ── MISTAKE TYPES ────────────────────────────────────────────────── */}
       <MistakeTypesCard />
+
+      {/* ── PHONE ACCESS ────────────────────────────────────────────────── */}
+      <PhoneAccessCard />
 
       {/* ── APP UPDATES ──────────────────────────────────────────────────── */}
       <CheckForUpdatesCard />

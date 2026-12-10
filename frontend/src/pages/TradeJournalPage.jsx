@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { X, Save, Star, Camera, Trash2, ChevronLeft, ChevronRight, CheckCircle, XCircle, ChevronUp, ChevronDown, ChevronsUpDown, Layers, BookMarked } from 'lucide-react';
+import { X, Save, Star, Camera, Trash2, ChevronLeft, ChevronRight, CheckCircle, XCircle, ChevronUp, ChevronDown, ChevronsUpDown, Layers, BookMarked, Image as ImageIcon, FileText } from 'lucide-react';
 import { getJournalTrades, getJournalTrade, saveJournalTrade, toggleTradeReviewed, getSettings, createKeySetup, createKeyLesson, getMistakeTypes } from '../lib/api';
+import { scrollMainToTop } from '../lib/phone';
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 const GRADES    = ['A', 'B', 'C', 'D'];
@@ -36,14 +37,14 @@ function ReviewedBox({ checked, onChange }) {
   return (
     <button
       onClick={e => { e.stopPropagation(); onChange(!checked); }}
-      className={`w-4 h-4 rounded border flex items-center justify-center transition-colors flex-shrink-0 ${
+      className={`relative lg:static before:absolute before:-inset-2 before:content-[''] lg:before:hidden w-5 h-5 lg:w-4 lg:h-4 rounded border flex items-center justify-center transition-colors flex-shrink-0 ${
         checked
           ? 'bg-terminal-green border-terminal-green'
-          : 'border-terminal-border hover:border-terminal-muted bg-transparent'
+          : 'border-terminal-dim lg:border-terminal-border hover:border-terminal-muted bg-transparent'
       }`}
     >
       {checked && (
-        <svg className="w-2.5 h-2.5 text-black" fill="none" viewBox="0 0 10 10">
+        <svg className="w-3 h-3 lg:w-2.5 lg:h-2.5 text-black" fill="none" viewBox="0 0 10 10">
           <path d="M1.5 5l2.5 2.5 4.5-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
         </svg>
       )}
@@ -60,7 +61,7 @@ function StarRating({ value, onChange, label }) {
         {[1, 2, 3, 4, 5].map(n => (
           <button key={n} onClick={() => onChange(value === n ? null : n)}
             className="transition-colors focus:outline-none">
-            <Star className={`w-4 h-4 ${n <= (value || 0) ? 'fill-terminal-amber text-terminal-amber' : 'text-terminal-border'}`} />
+            <Star className={`w-7 h-7 lg:w-4 lg:h-4 ${n <= (value || 0) ? 'fill-terminal-amber text-terminal-amber' : 'text-terminal-border'}`} />
           </button>
         ))}
       </div>
@@ -75,7 +76,7 @@ function NotePreview({ text }) {
   return (
     <div className="relative group inline-block max-w-[200px]">
       <span className="text-terminal-muted text-xs cursor-default truncate block">{short}</span>
-      <div className="absolute left-0 top-full mt-1 z-50 hidden group-hover:block w-72 bg-[#111] border border-terminal-border rounded p-3 shadow-xl pointer-events-none">
+      <div className="absolute left-0 top-full mt-1 z-50 hidden lg:group-hover:block w-72 bg-[#111] border border-terminal-border rounded p-3 shadow-xl pointer-events-none">
         <p className="text-xs font-mono text-terminal-text whitespace-pre-wrap leading-relaxed">{text}</p>
       </div>
     </div>
@@ -105,12 +106,12 @@ function ScreenshotThumb({ src, onOpen }) {
   return (
     <div className="relative group inline-block">
       <div
-        className="w-8 h-6 rounded border border-terminal-border overflow-hidden cursor-zoom-in"
+        className="w-10 h-8 lg:w-8 lg:h-6 rounded border border-terminal-border overflow-hidden cursor-zoom-in"
         onClick={(e) => { e.stopPropagation(); onOpen?.(src); }}
       >
         <img src={src} alt="chart" className="w-full h-full object-cover" />
       </div>
-      <div className="absolute right-0 top-full mt-1 z-50 hidden group-hover:block pointer-events-none"
+      <div className="absolute right-0 top-full mt-1 z-50 hidden lg:group-hover:block pointer-events-none"
         style={{ width: 480 }}>
         <div className="bg-[#111] border border-terminal-border rounded p-1 shadow-2xl">
           <img src={src} alt="chart" className="w-full h-auto rounded" style={{ maxHeight: 340, objectFit: 'contain' }} />
@@ -200,6 +201,7 @@ export default function TradeJournalPage() {
   // Open a trade in the panel
   const openTrade = (trade) => {
     setSelected(trade);
+    scrollMainToTop(); // phone: the trade replaces the list, so start at its top
     setDraft({
       grade:         trade.grade         || '',
       lessons:       trade.lessons       || '',
@@ -359,17 +361,17 @@ export default function TradeJournalPage() {
   const reviewedCount = trades.filter(t => t.reviewed).length;
 
   return (
-    <div className="flex h-full overflow-hidden relative">
+    <div className="flex flex-col lg:flex-row lg:h-full lg:overflow-hidden relative">
 
       {/* ── LEFT: Trade list ────────────────────────────────────────────────── */}
-      <div className={`flex flex-col flex-shrink-0 border-r border-terminal-border transition-all ${selected ? 'w-[480px]' : 'flex-1'}`}>
+      <div className={`flex-col flex-shrink-0 lg:border-r border-terminal-border transition-all ${selected ? 'hidden lg:flex lg:w-[480px]' : 'flex flex-1'}`}>
 
         {/* Header + filters */}
-        <div className="p-4 border-b border-terminal-border space-y-3 flex-shrink-0">
+        <div className="p-3 lg:p-4 border-b border-terminal-border space-y-3 flex-shrink-0">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-base font-mono font-semibold text-terminal-text">Trade Journal</h1>
-              <p className="text-[10px] font-mono text-terminal-muted mt-0.5">
+              <h1 className="hidden lg:block text-base font-mono font-semibold text-terminal-text">Trade Journal</h1>
+              <p className="text-xs lg:text-[10px] font-mono text-terminal-muted lg:mt-0.5">
                 {reviewedCount} of {total} trades reviewed
               </p>
             </div>
@@ -383,38 +385,38 @@ export default function TradeJournalPage() {
           <div className="flex gap-2 flex-wrap items-center">
             <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
               placeholder="Search symbol / strategy…"
-              className="input-field text-xs flex-1 min-w-[120px]" />
+              className="input-field text-xs flex-1 min-w-[120px] max-lg:basis-full" />
 
             {/* Journal start date */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 max-lg:basis-full">
               <span className="text-[10px] font-mono text-terminal-muted whitespace-nowrap">From</span>
               <input
                 type="date"
                 value={journalFrom}
                 onChange={e => { setJournalFrom(e.target.value); setPage(1); }}
-                className="input-field text-xs py-1.5 w-36"
+                className="input-field text-xs py-1.5 w-36 max-lg:flex-1"
               />
               {journalFrom && (
                 <button onClick={() => { setJournalFrom(''); setPage(1); }}
-                  className="text-terminal-dim hover:text-terminal-red text-xs font-mono">✕</button>
+                  className="text-terminal-dim hover:text-terminal-red text-xs font-mono p-1.5 lg:p-0">✕</button>
               )}
             </div>
 
             <select value={filterGrade} onChange={e => { setFilterGrade(e.target.value); setPage(1); }}
-              className="input-field text-xs w-24">
+              className="input-field text-xs w-24 max-lg:flex-1">
               <option value="">All grades</option>
               {GRADES.map(g => <option key={g} value={g}>Grade {g}</option>)}
             </select>
 
             <select value={filterReviewed} onChange={e => { setFilterReviewed(e.target.value); setPage(1); }}
-              className="input-field text-xs w-32">
+              className="input-field text-xs w-32 max-lg:flex-1">
               <option value="">All trades</option>
               <option value="no">☐ Not reviewed</option>
               <option value="yes">☑ Reviewed</option>
             </select>
 
             <select value={limit} onChange={e => { setLimit(Number(e.target.value)); setPage(1); }}
-              className="input-field text-xs w-20">
+              className="input-field text-xs w-20 max-lg:hidden">
               <option value={50}>50 / pg</option>
               <option value={100}>100 / pg</option>
               <option value={200}>200 / pg</option>
@@ -443,10 +445,46 @@ export default function TradeJournalPage() {
               )}
             </div>
           ) : (
-            <table className="w-full text-xs font-mono">
+            <>
+            {/* Phone: one row per trade. Tap it to open the trade; the box marks it reviewed. */}
+            <ul className="lg:hidden divide-y divide-terminal-border/50">
+              {trades.map(t => (
+                <li key={t.id} onClick={() => openTrade(t)} className="flex items-center gap-3 px-3 py-3 active:bg-terminal-hover/50 cursor-pointer">
+                  <ReviewedBox checked={!!t.reviewed} onChange={(val) => handleToggleReviewed(t, val)} />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-sm font-mono font-semibold text-terminal-text truncate">
+                        {t.symbol}{' '}
+                        <span className={`text-xs font-normal ${t.position === 'Long' ? 'text-terminal-green' : 'text-terminal-red'}`}>
+                          {t.position === 'Long' ? '↑ Long' : '↓ Short'}
+                        </span>
+                      </span>
+                      <span className={`text-sm font-mono font-semibold whitespace-nowrap ${t.pnl >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>{fmtPnl(t.pnl)}</span>
+                    </div>
+                    <div className="mt-1 flex items-center gap-2 text-[11px] font-mono text-terminal-muted min-w-0">
+                      <span className="whitespace-nowrap">{fmt(t.entry_datetime)}</span>
+                      {t.strategy && <span className="truncate">· {t.strategy}</span>}
+                      <span className="ml-auto flex items-center gap-2 flex-shrink-0">
+                        {t.emotion && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-full border"
+                            style={{ color: EMOTION_COLOR[t.emotion] || '#6b7280', borderColor: EMOTION_COLOR[t.emotion] || '#6b7280', opacity: 0.85 }}>
+                            {t.emotion}
+                          </span>
+                        )}
+                        {t.grade && <span className="font-bold text-sm leading-none" style={{ color: GRADE_COLOR[t.grade] }}>{t.grade}</span>}
+                        {t.lessons && <FileText className="w-3.5 h-3.5 text-terminal-dim" aria-label="Has notes" />}
+                        {t.screenshot && <ImageIcon className="w-3.5 h-3.5 text-terminal-dim" aria-label="Has a screenshot" />}
+                      </span>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-terminal-dim flex-shrink-0" />
+                </li>
+              ))}
+            </ul>
+            <table className="hidden lg:table w-full text-xs font-mono">
               <thead className="bg-terminal-surface border-b border-terminal-border sticky top-0">
                 <tr>
-                  <th className="table-header text-center w-8">✓</th>
+                  <th className="table-header px-2 lg:px-4 text-center w-8">✓</th>
                   {[
                     { label: 'Date',     col: 'entry_datetime' },
                     { label: 'Symbol',   col: 'symbol' },
@@ -460,7 +498,7 @@ export default function TradeJournalPage() {
                   ].map(({ label, col, right, center }) => (
                     <th key={label}
                       onClick={col ? () => handleSort(col) : undefined}
-                      className={`table-header ${col ? 'cursor-pointer hover:text-terminal-text select-none' : ''} ${right ? 'text-right' : center ? 'text-center' : 'text-left'}`}>
+                      className={`table-header px-2 lg:px-4 ${col ? 'cursor-pointer hover:text-terminal-text select-none' : ''} ${right ? 'text-right' : center ? 'text-center' : 'text-left'}`}>
                       <div className={`flex items-center gap-1 ${right ? 'justify-end' : center ? 'justify-center' : ''}`}>
                         {label}
                         {col && <SortIcon col={col} sortCol={sortCol} sortDir={sortDir} />}
@@ -479,7 +517,7 @@ export default function TradeJournalPage() {
                         isOpen ? 'bg-terminal-green/10 border-l-2 border-l-terminal-green' : 'hover:bg-terminal-hover/40'
                       }`}
                     >
-                      <td className="table-cell text-center">
+                      <td className="table-cell px-2 lg:px-4 text-center">
                         <div className="flex justify-center">
                           <ReviewedBox
                             checked={!!t.reviewed}
@@ -487,23 +525,23 @@ export default function TradeJournalPage() {
                           />
                         </div>
                       </td>
-                      <td className="table-cell text-terminal-muted">{fmt(t.entry_datetime)}</td>
-                      <td className="table-cell font-semibold text-terminal-text">{t.symbol}</td>
-                      <td className={`table-cell ${t.position === 'Long' ? 'text-terminal-green' : 'text-terminal-red'}`}>
+                      <td className="table-cell px-2 lg:px-4 whitespace-nowrap lg:whitespace-normal text-terminal-muted">{fmt(t.entry_datetime)}</td>
+                      <td className="table-cell px-2 lg:px-4 font-semibold text-terminal-text">{t.symbol}</td>
+                      <td className={`table-cell px-2 lg:px-4 ${t.position === 'Long' ? 'text-terminal-green' : 'text-terminal-red'}`}>
                         {t.position === 'Long' ? '↑ L' : '↓ S'}
                       </td>
-                      <td className="table-cell text-terminal-muted text-[10px]">
+                      <td className="table-cell px-2 lg:px-4 text-terminal-muted text-[10px]">
                         {t.strategy || <span className="text-terminal-border">—</span>}
                       </td>
-                      <td className={`table-cell text-right font-semibold ${t.pnl >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
+                      <td className={`table-cell px-2 lg:px-4 whitespace-nowrap lg:whitespace-normal text-right font-semibold ${t.pnl >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
                         {fmtPnl(t.pnl)}
                       </td>
-                      <td className="table-cell text-center">
+                      <td className="table-cell px-2 lg:px-4 text-center">
                         {t.grade ? (
                           <span className="font-bold text-sm" style={{ color: GRADE_COLOR[t.grade] }}>{t.grade}</span>
                         ) : <span className="text-terminal-border">—</span>}
                       </td>
-                      <td className="table-cell">
+                      <td className="table-cell px-2 lg:px-4">
                         {t.emotion ? (
                           <span className="text-[10px] px-1.5 py-0.5 rounded-full border"
                             style={{ color: EMOTION_COLOR[t.emotion] || '#6b7280', borderColor: EMOTION_COLOR[t.emotion] || '#6b7280', opacity: 0.85 }}>
@@ -511,8 +549,8 @@ export default function TradeJournalPage() {
                           </span>
                         ) : <span className="text-terminal-border">—</span>}
                       </td>
-                      <td className="table-cell"><NotePreview text={t.lessons} /></td>
-                      <td className="table-cell text-center">
+                      <td className="table-cell px-2 lg:px-4"><NotePreview text={t.lessons} /></td>
+                      <td className="table-cell px-2 lg:px-4 text-center">
                         <ScreenshotThumb src={t.screenshot} onOpen={setLightbox} />
                         {!t.screenshot && <span className="text-terminal-border">—</span>}
                       </td>
@@ -521,11 +559,12 @@ export default function TradeJournalPage() {
                 })}
               </tbody>
             </table>
+            </>
           )}
         </div>
 
         {/* Pagination — always visible so size selector is accessible */}
-        <div className="flex items-center justify-between px-4 py-2 border-t border-terminal-border flex-shrink-0">
+        <div className="flex items-center justify-between px-3 lg:px-4 py-2 border-t border-terminal-border flex-shrink-0">
           <span className="text-[10px] font-mono text-terminal-muted">
             {total > 0
               ? `${(page - 1) * limit + 1}–${Math.min(page * limit, total)} of ${total}`
@@ -539,40 +578,40 @@ export default function TradeJournalPage() {
               <option value={200}>200 / pg</option>
             </select>
             <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-              className="btn-ghost p-1 disabled:opacity-30"><ChevronLeft className="w-3.5 h-3.5" /></button>
+              className="btn-ghost p-2 lg:p-1 disabled:opacity-30"><ChevronLeft className="w-3.5 h-3.5" /></button>
             <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page >= totalPages}
-              className="btn-ghost p-1 disabled:opacity-30"><ChevronRight className="w-3.5 h-3.5" /></button>
+              className="btn-ghost p-2 lg:p-1 disabled:opacity-30"><ChevronRight className="w-3.5 h-3.5" /></button>
           </div>
         </div>
       </div>
 
       {/* ── Key Setup saved toast ────────────────────────────────────────────── */}
       {setupToast && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-terminal-amber text-black text-xs font-mono font-semibold rounded shadow-lg pointer-events-none">
+        <div className="fixed bottom-12 lg:bottom-auto lg:absolute lg:top-4 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-1.5rem)] lg:w-auto lg:max-w-none text-center lg:text-left px-4 py-2 bg-terminal-amber text-black text-xs font-mono font-semibold rounded shadow-lg pointer-events-none">
           Saved to Key Setups ✓ — view it in the Key Setups tab
         </div>
       )}
 
       {/* ── Key Lesson saved toast ───────────────────────────────────────────── */}
       {lessonToast && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-terminal-red text-white text-xs font-mono font-semibold rounded shadow-lg pointer-events-none">
+        <div className="fixed bottom-12 lg:bottom-auto lg:absolute lg:top-4 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-1.5rem)] lg:w-auto lg:max-w-none text-center lg:text-left px-4 py-2 bg-terminal-red text-white text-xs font-mono font-semibold rounded shadow-lg pointer-events-none">
           Saved to Key Lessons ✓ — view it in the Key Lessons tab
         </div>
       )}
 
       {/* ── Log as Key Lesson modal ──────────────────────────────────────────── */}
       {lessonModal && (
-        <div className="absolute inset-0 bg-black/60 z-40 flex items-center justify-center">
-          <div className="bg-terminal-surface border border-terminal-border rounded-lg w-[520px] max-h-[90vh] overflow-y-auto shadow-2xl">
+        <div className="fixed lg:absolute inset-0 bg-black/60 z-[60] lg:z-40 flex items-center justify-center pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+          <div className="bg-terminal-surface border border-terminal-border rounded-lg w-full max-w-[520px] mx-3 lg:mx-0 lg:w-[520px] max-h-[90dvh] lg:max-h-[90vh] overflow-y-auto overscroll-contain lg:overscroll-auto shadow-2xl">
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-terminal-border sticky top-0 bg-terminal-surface z-10">
               <div className="flex items-center gap-2">
                 <BookMarked className="w-4 h-4 text-terminal-red" />
                 <span className="text-sm font-mono font-semibold text-terminal-text">Log as Key Lesson</span>
               </div>
-              <button onClick={() => setLessonModal(false)} className="btn-ghost p-1"><X className="w-4 h-4" /></button>
+              <button onClick={() => setLessonModal(false)} className="btn-ghost p-2 lg:p-1"><X className="w-4 h-4" /></button>
             </div>
 
-            <div className="p-5 space-y-4">
+            <div className="p-4 lg:p-5 space-y-4">
               {/* Title */}
               <div>
                 <label className="text-[10px] font-mono text-terminal-muted uppercase tracking-wide block mb-1.5">Lesson Title *</label>
@@ -581,7 +620,7 @@ export default function TradeJournalPage() {
               </div>
 
               {/* Symbol + Date + P&L */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
                 <div>
                   <label className="text-[10px] font-mono text-terminal-muted uppercase tracking-wide block mb-1.5">Symbol</label>
                   <input value={lessonDraft.symbol} onChange={e => setLessonDraft(d => ({ ...d, symbol: e.target.value.toUpperCase() }))}
@@ -616,7 +655,7 @@ export default function TradeJournalPage() {
                               ? d.mistake_types.filter(x => x !== mt.id)
                               : [...(d.mistake_types || []), mt.id],
                           }))}
-                          className="px-2.5 py-1 rounded-full text-[11px] font-mono transition-all"
+                          className="px-2.5 py-1.5 lg:py-1 rounded-full text-[11px] font-mono transition-all"
                           style={on
                             ? { backgroundColor: `${mt.color}30`, border: `1px solid ${mt.color}`, color: mt.color }
                             : { backgroundColor: 'transparent', border: '1px solid #30363d', color: '#6b7280' }
@@ -687,20 +726,20 @@ export default function TradeJournalPage() {
 
       {/* ── Save as Key Setup modal ───────────────────────────────────────────── */}
       {setupModal && (
-        <div className="absolute inset-0 bg-black/60 z-40 flex items-center justify-center">
-          <div className="bg-terminal-surface border border-terminal-border rounded-lg w-[480px] shadow-2xl">
+        <div className="fixed lg:absolute inset-0 bg-black/60 z-[60] lg:z-40 flex items-center justify-center pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+          <div className="bg-terminal-surface border border-terminal-border rounded-lg w-full max-w-[480px] mx-3 lg:mx-0 lg:w-[480px] max-h-[90dvh] lg:max-h-none overflow-y-auto lg:overflow-visible overscroll-contain lg:overscroll-auto shadow-2xl">
             {/* Modal header */}
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-terminal-border">
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-terminal-amber" />
                 <span className="text-sm font-mono font-semibold text-terminal-text">Save as Key Setup</span>
               </div>
-              <button onClick={() => setSetupModal(false)} className="btn-ghost p-1">
+              <button onClick={() => setSetupModal(false)} className="btn-ghost p-2 lg:p-1">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-5 space-y-4">
+            <div className="p-4 lg:p-5 space-y-4">
               {/* Name */}
               <div>
                 <label className="text-[10px] font-mono text-terminal-muted uppercase tracking-wide block mb-1.5">
@@ -799,16 +838,16 @@ export default function TradeJournalPage() {
 
       {/* ── RIGHT: Review panel ──────────────────────────────────────────────── */}
       {selected && (
-        <div className="flex-1 flex flex-col overflow-hidden border-l border-terminal-border min-w-[360px]">
+        <div className="flex-1 flex flex-col lg:overflow-hidden lg:border-l border-terminal-border min-w-0 lg:min-w-[360px]">
 
           {/* Panel header */}
-          <div className="flex items-center justify-between px-5 py-3 border-b border-terminal-border flex-shrink-0 bg-terminal-surface">
+          <div className="sticky top-0 z-10 lg:static lg:z-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 lg:gap-0 px-3 lg:px-5 py-2 lg:py-3 border-b border-terminal-border flex-shrink-0 bg-terminal-surface">
             <div className="flex items-center gap-3">
               <div className="flex gap-1">
-                <button onClick={goPrev} disabled={currentIdx <= 0} className="btn-ghost p-1 disabled:opacity-30">
+                <button onClick={goPrev} disabled={currentIdx <= 0} className="btn-ghost p-2 lg:p-1 disabled:opacity-30">
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
-                <button onClick={goNext} disabled={currentIdx >= trades.length - 1} className="btn-ghost p-1 disabled:opacity-30">
+                <button onClick={goNext} disabled={currentIdx >= trades.length - 1} className="btn-ghost p-2 lg:p-1 disabled:opacity-30">
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -820,14 +859,14 @@ export default function TradeJournalPage() {
                 <span className="ml-2 text-xs font-mono text-terminal-muted">{fmt(selected.entry_datetime)}</span>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="contents lg:flex items-center gap-2">
               <span className={`text-sm font-mono font-bold ${selected.pnl >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
                 {fmtPnl(selected.pnl)}
               </span>
               <button
                 onClick={openLessonModal}
                 title="Log this trade as a Key Lesson (mistake to avoid)"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded border border-terminal-red/40 text-terminal-red text-xs font-mono hover:bg-red-950/30 transition-colors"
+                className="flex items-center gap-1.5 px-2 lg:px-3 py-1.5 rounded border border-terminal-red/40 text-terminal-red text-xs font-mono whitespace-nowrap lg:whitespace-normal hover:bg-red-950/30 transition-colors"
               >
                 <BookMarked className="w-3.5 h-3.5" />
                 Log Lesson
@@ -835,24 +874,24 @@ export default function TradeJournalPage() {
               <button
                 onClick={openSetupModal}
                 title="Save this trade pattern to Key Setups"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded border border-terminal-amber/40 text-terminal-amber text-xs font-mono hover:bg-amber-950/30 transition-colors"
+                className="flex items-center gap-1.5 px-2 lg:px-3 py-1.5 rounded border border-terminal-amber/40 text-terminal-amber text-xs font-mono whitespace-nowrap lg:whitespace-normal hover:bg-amber-950/30 transition-colors"
               >
                 <Layers className="w-3.5 h-3.5" />
                 Key Setup
               </button>
               <button onClick={handleSave} disabled={saving}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-terminal-green text-black text-xs font-mono font-semibold hover:bg-terminal-green/90 transition-colors disabled:opacity-50">
+                className="flex items-center gap-1.5 px-2 lg:px-3 py-1.5 rounded bg-terminal-green text-black text-xs font-mono font-semibold whitespace-nowrap lg:whitespace-normal hover:bg-terminal-green/90 transition-colors disabled:opacity-50">
                 <Save className="w-3.5 h-3.5" />
                 {saving ? 'Saving…' : 'Save'}
               </button>
-              <button onClick={() => setSelected(null)} className="btn-ghost p-1.5">
+              <button onClick={() => setSelected(null)} className="btn-ghost p-2 lg:p-1.5">
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
           {/* Trade stats bar */}
-          <div className="flex items-center gap-4 px-5 py-2 border-b border-terminal-border/50 bg-terminal-surface/50 flex-shrink-0">
+          <div className="flex flex-wrap lg:flex-nowrap items-center gap-x-4 gap-y-1.5 lg:gap-4 px-3 lg:px-5 py-2 border-b border-terminal-border/50 bg-terminal-surface/50 flex-shrink-0">
             {[
               ['Entry',    selected.entry_datetime ? new Date(selected.entry_datetime).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '—'],
               ['Exit',     selected.exit_datetime  ? new Date(selected.exit_datetime).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})  : '—'],
@@ -868,7 +907,7 @@ export default function TradeJournalPage() {
           </div>
 
           {/* Review fields — scrollable */}
-          <div className="flex-1 overflow-auto p-5 space-y-5">
+          <div className="flex-1 lg:overflow-auto p-3 lg:p-5 space-y-5">
 
             {/* Reviewed toggle at top of panel */}
             <div className="flex items-center gap-3 pb-1 border-b border-terminal-border/40">
@@ -882,8 +921,8 @@ export default function TradeJournalPage() {
             </div>
 
             {/* Grade + Strategy + Session */}
-            <div className="grid grid-cols-3 gap-4">
-              <div>
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="col-span-2 lg:col-span-1">
                 <label className="text-[10px] font-mono text-terminal-muted uppercase tracking-wide block mb-1.5">Grade</label>
                 <div className="flex gap-1.5">
                   {GRADES.map(g => (
@@ -920,13 +959,13 @@ export default function TradeJournalPage() {
             </div>
 
             {/* Emotion + Rule followed */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div>
                 <label className="text-[10px] font-mono text-terminal-muted uppercase tracking-wide block mb-1.5">Emotional State</label>
                 <div className="flex flex-wrap gap-1.5">
                   {EMOTIONS.map(e => (
                     <button key={e} onClick={() => setDraft(d => ({ ...d, emotion: d.emotion === e ? '' : e }))}
-                      className={`px-2 py-1 rounded-full text-[10px] font-mono transition-colors border ${
+                      className={`px-2.5 py-1.5 lg:px-2 lg:py-1 rounded-full text-[10px] font-mono transition-colors border ${
                         draft.emotion === e ? 'border-transparent text-black font-semibold' : 'border-terminal-border text-terminal-dim hover:border-terminal-muted'
                       }`}
                       style={draft.emotion === e ? { backgroundColor: EMOTION_COLOR[e] || '#6b7280' } : {}}>
@@ -957,7 +996,7 @@ export default function TradeJournalPage() {
             {/* Planned risk on this trade → 1R */}
             <div>
               <label className="text-[10px] font-mono text-terminal-muted uppercase tracking-wide block mb-1.5">Risk on this trade ($) · 1R</label>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
                 <input type="number" min="0" step="50" value={draft.risk_usd ?? ''} onChange={e => setDraft(d => ({ ...d, risk_usd: e.target.value }))}
                   placeholder="account standard" className="input-field text-xs py-1.5 w-36" />
                 <span className="text-[10px] font-mono text-terminal-dim">
@@ -968,7 +1007,7 @@ export default function TradeJournalPage() {
             </div>
 
             {/* Entry / exit quality */}
-            <div className="flex gap-8">
+            <div className="flex flex-wrap lg:flex-nowrap gap-x-8 gap-y-3 lg:gap-8">
               <StarRating value={draft.entry_quality} onChange={v => setDraft(d => ({ ...d, entry_quality: v }))} label="Entry Quality" />
               <StarRating value={draft.exit_quality}  onChange={v => setDraft(d => ({ ...d, exit_quality:  v }))} label="Exit Quality" />
             </div>
@@ -992,7 +1031,7 @@ export default function TradeJournalPage() {
                     style={{ maxHeight: 280 }} />
                   <button
                     onClick={() => setDraft(d => ({ ...d, screenshot: null }))}
-                    className="absolute top-2 right-2 p-1.5 rounded bg-black/70 text-terminal-red opacity-0 group-hover:opacity-100 transition-opacity border border-terminal-red/40">
+                    className="absolute top-2 right-2 p-2 lg:p-1.5 rounded bg-black/70 text-terminal-red opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity border border-terminal-red/40">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -1001,7 +1040,7 @@ export default function TradeJournalPage() {
                   onClick={() => screenshotInputRef.current?.click()}
                   className="flex items-center gap-2 px-4 py-3 w-full rounded border border-dashed border-terminal-border text-terminal-muted hover:border-terminal-green hover:text-terminal-green transition-colors text-xs font-mono">
                   <Camera className="w-4 h-4" />
-                  Click to attach a chart screenshot — or drag and drop
+                  <span className="lg:hidden">Tap</span><span className="hidden lg:inline">Click</span> to attach a chart screenshot<span className="hidden lg:inline"> — or drag and drop</span>
                 </button>
               )}
               <input ref={screenshotInputRef} type="file" accept="image/*" className="hidden"

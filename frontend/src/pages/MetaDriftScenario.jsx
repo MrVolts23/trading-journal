@@ -129,7 +129,7 @@ export default function MetaDriftScenario({ year, month }) {
   const inputCls = 'input-field text-sm font-mono';
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 lg:space-y-5">
       {/* ── Inputs + summary ── */}
       <div className="card p-4 space-y-4 border border-terminal-amber/30">
         <div className="flex flex-wrap items-end gap-4">
@@ -194,7 +194,8 @@ export default function MetaDriftScenario({ year, month }) {
       </div>
 
       {/* ── Calendar ── */}
-      <div className="card overflow-hidden">
+      <div className="card overflow-x-auto lg:overflow-hidden">
+        <div className="min-w-[640px] lg:min-w-0">
         <div className="grid border-b border-terminal-border" style={{ gridTemplateColumns: 'repeat(5, 1fr) repeat(2, 0.22fr)' }}>
           {['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map((d, i) => (
             <div key={i} className="py-2 px-1 text-xs font-mono text-center text-terminal-dim">{d}</div>
@@ -252,9 +253,10 @@ export default function MetaDriftScenario({ year, month }) {
             })}
           </div>
         ))}
+        </div>
       </div>
 
-      <div className="flex items-center gap-6 text-xs font-mono text-terminal-muted flex-wrap">
+      <div className="flex items-center gap-x-6 gap-y-2 lg:gap-6 text-xs font-mono text-terminal-muted flex-wrap">
         <span>Type each day&apos;s trades as R multiples, e.g. <span className="text-terminal-text">+1, -2, +3, +3.5</span></span>
         <span>1R re-sized off the running balance after every trade</span>
         <span className="text-terminal-amber">Scenario only — never touches your real journal</span>

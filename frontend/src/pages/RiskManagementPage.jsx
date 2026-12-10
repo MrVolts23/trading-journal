@@ -223,7 +223,7 @@ function SessionTracker({ mode, baseBalance, riskPct, fixedR = null }) {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 lg:gap-4">
         <div className="card p-4">
           <div className="stat-label mb-1">Session P&amp;L</div>
           <div className={`text-2xl font-mono font-bold ${posNeg(sessionDollar)}`}>{fmtUSD(sessionDollar)}</div>
@@ -252,13 +252,13 @@ function SessionTracker({ mode, baseBalance, riskPct, fixedR = null }) {
       {/* Manual trade entry */}
       <div className="card p-4 space-y-3">
         {base <= 0 && <div className="text-[10px] font-mono text-terminal-red">{mode === 'live' ? 'No live balance yet — pick an account above or wait for the balance to load.' : 'Enter an account balance above to begin.'}</div>}
-        <div className="flex items-end gap-2">
-          <div className="flex-1 space-y-1">
-            <div className="flex items-center gap-2">
+        <div className="flex flex-wrap lg:flex-nowrap items-end gap-2">
+          <div className="w-full lg:w-auto flex-none lg:flex-1 space-y-1">
+            <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
               <label className="text-[10px] font-mono text-terminal-muted uppercase tracking-wide block">Trade result — {inMode === 'r' ? 'R' : '$'} (negative for a loss)</label>
               <div className="flex items-center rounded border border-terminal-border overflow-hidden">
-                <button onClick={() => { setInMode('usd'); setInput(''); }} className={`px-2 py-0.5 text-[10px] font-mono ${inMode === 'usd' ? 'bg-terminal-amber/15 text-terminal-amber' : 'text-terminal-muted hover:text-terminal-text'}`}>$</button>
-                <button onClick={() => { setInMode('r'); setInput(''); }} className={`px-2 py-0.5 text-[10px] font-mono border-l border-terminal-border ${inMode === 'r' ? 'bg-terminal-amber/15 text-terminal-amber' : 'text-terminal-muted hover:text-terminal-text'}`}>R</button>
+                <button onClick={() => { setInMode('usd'); setInput(''); }} className={`px-3 py-1.5 lg:px-2 lg:py-0.5 text-[10px] font-mono ${inMode === 'usd' ? 'bg-terminal-amber/15 text-terminal-amber' : 'text-terminal-muted hover:text-terminal-text'}`}>$</button>
+                <button onClick={() => { setInMode('r'); setInput(''); }} className={`px-3 py-1.5 lg:px-2 lg:py-0.5 text-[10px] font-mono border-l border-terminal-border ${inMode === 'r' ? 'bg-terminal-amber/15 text-terminal-amber' : 'text-terminal-muted hover:text-terminal-text'}`}>R</button>
               </div>
               {inMode === 'r' && <span className="text-[10px] font-mono text-terminal-dim">1R for the next trade = {fmtUSD(nextOneR)}{input && !isNaN(parseFloat(input)) ? ` → ${fmtUSD(parseFloat(input) * nextOneR)}` : ''}</span>}
             </div>
@@ -272,43 +272,43 @@ function SessionTracker({ mode, baseBalance, riskPct, fixedR = null }) {
             </div>
           </div>
           <button onClick={addTrade} disabled={base <= 0}
-            className="btn-primary px-5 py-2 disabled:opacity-40 whitespace-nowrap">Add Trade</button>
+            className="btn-primary grow lg:grow-0 px-5 py-2 disabled:opacity-40 whitespace-nowrap">Add Trade</button>
           {editingDay == null ? (
             <button onClick={closeDay} disabled={!trades.length}
-              className="px-4 py-2 rounded border border-terminal-border text-xs font-mono text-terminal-text hover:border-terminal-amber hover:text-terminal-amber disabled:opacity-40 whitespace-nowrap">Close trading day</button>
+              className="grow lg:grow-0 px-4 py-2 rounded border border-terminal-border text-xs font-mono text-terminal-text hover:border-terminal-amber hover:text-terminal-amber disabled:opacity-40 whitespace-nowrap">Close trading day</button>
           ) : (
             <>
-              <button onClick={saveDay} className="px-4 py-2 rounded border border-terminal-amber text-xs font-mono text-terminal-amber whitespace-nowrap">Save day</button>
-              <button onClick={cancelEdit} className="px-3 py-2 rounded border border-terminal-border text-xs font-mono text-terminal-muted whitespace-nowrap">Cancel</button>
+              <button onClick={saveDay} className="grow lg:grow-0 px-4 py-2 rounded border border-terminal-amber text-xs font-mono text-terminal-amber whitespace-nowrap">Save day</button>
+              <button onClick={cancelEdit} className="grow lg:grow-0 px-3 py-2 rounded border border-terminal-border text-xs font-mono text-terminal-muted whitespace-nowrap">Cancel</button>
             </>
           )}
         </div>
 
         {cur.rows.length > 0 && (
-          <div className="overflow-hidden rounded border border-terminal-border">
-            <table className="w-full text-xs font-mono">
+          <div className="overflow-x-auto lg:overflow-hidden rounded border border-terminal-border">
+            <table className="w-full whitespace-nowrap lg:whitespace-normal text-xs font-mono">
               <thead className="bg-terminal-surface text-terminal-dim">
                 <tr>
-                  <th className="text-left px-3 py-1.5 font-normal">#</th>
-                  <th className="text-right px-3 py-1.5 font-normal">Result</th>
-                  <th className="text-right px-3 py-1.5 font-normal">1R</th>
-                  <th className="text-right px-3 py-1.5 font-normal">R</th>
-                  <th className="text-right px-3 py-1.5 font-normal">Balance</th>
+                  <th className="text-left px-2 lg:px-3 py-1.5 font-normal">#</th>
+                  <th className="text-right px-2 lg:px-3 py-1.5 font-normal">Result</th>
+                  <th className="text-right px-2 lg:px-3 py-1.5 font-normal">1R</th>
+                  <th className="text-right px-2 lg:px-3 py-1.5 font-normal">R</th>
+                  <th className="text-right px-2 lg:px-3 py-1.5 font-normal">Balance</th>
                   <th className="px-2" />
                 </tr>
               </thead>
               <tbody>
                 {cur.rows.map(row => (
                   <tr key={row.i} className="border-t border-terminal-border/40 group">
-                    <td className="px-3 py-1.5 text-terminal-dim">{row.i + 1}</td>
-                    <td className={`px-3 py-1.5 text-right font-semibold ${posNeg(row.amt)}`}>{fmtUSD(row.amt)}</td>
-                    <td className="px-3 py-1.5 text-right text-terminal-muted">{fmtUSD(row.oneR)}</td>
-                    <td className={`px-3 py-1.5 text-right font-semibold ${posNeg(row.r)}`}>{fmtR(row.r)}</td>
-                    <td className="px-3 py-1.5 text-right text-terminal-text">{fmtUSD(row.balanceAfter)}</td>
-                    <td className="px-2 text-right">
+                    <td className="px-2 lg:px-3 py-1.5 text-terminal-dim">{row.i + 1}</td>
+                    <td className={`px-2 lg:px-3 py-1.5 text-right font-semibold ${posNeg(row.amt)}`}>{fmtUSD(row.amt)}</td>
+                    <td className="px-2 lg:px-3 py-1.5 text-right text-terminal-muted">{fmtUSD(row.oneR)}</td>
+                    <td className={`px-2 lg:px-3 py-1.5 text-right font-semibold ${posNeg(row.r)}`}>{fmtR(row.r)}</td>
+                    <td className="px-2 lg:px-3 py-1.5 text-right text-terminal-text">{fmtUSD(row.balanceAfter)}</td>
+                    <td className="px-0 lg:px-2 text-right">
                       <button onClick={() => setTrades(t => t.filter((_, i) => i !== row.i))}
                         title="Remove"
-                        className="text-terminal-dim hover:text-terminal-red opacity-0 group-hover:opacity-100 transition-opacity">✕</button>
+                        className="text-terminal-dim hover:text-terminal-red px-2.5 py-1 lg:p-0 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">✕</button>
                     </td>
                   </tr>
                 ))}
@@ -321,14 +321,14 @@ function SessionTracker({ mode, baseBalance, riskPct, fixedR = null }) {
       {/* Closed trading days */}
       {days.length > 0 && (
         <div className="card p-4 space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-1 lg:gap-0">
             <div className="stat-label">Trading days ({mode === 'live' ? 'live' : 'scenario'})</div>
             <div className="text-[10px] font-mono text-terminal-dim">
               {(() => { const tot = days.reduce((a, d, i) => { const w = walk(dayStarts[i], d.trades); return { pnl: a.pnl + w.pnl, r: a.r + w.r }; }, { pnl: 0, r: 0 }); return <>all days: <span className={posNeg(tot.pnl)}>{fmtUSD(tot.pnl)}</span> · <span className={posNeg(tot.r)}>{fmtR(tot.r)}</span></>; })()}
             </div>
           </div>
-          <div className="overflow-hidden rounded border border-terminal-border">
-            <table className="w-full text-xs font-mono">
+          <div className="overflow-x-auto lg:overflow-hidden rounded border border-terminal-border">
+            <table className="w-full min-w-[560px] lg:min-w-0 whitespace-nowrap lg:whitespace-normal text-xs font-mono">
               <thead className="bg-terminal-surface text-terminal-dim">
                 <tr>
                   <th className="text-left px-3 py-1.5 font-normal">Day</th>
@@ -353,7 +353,7 @@ function SessionTracker({ mode, baseBalance, riskPct, fixedR = null }) {
                     <td className="px-3 py-1.5 text-right text-terminal-muted">{fmtUSD(dayStarts[i])}</td>
                     <td className="px-3 py-1.5 text-right text-terminal-text">{fmtUSD(w.end)}</td>
                     <td className="px-2 text-right whitespace-nowrap">
-                      <button onClick={(e) => { e.stopPropagation(); deleteDay(i); }} className={`text-[10px] ${armDel === i ? 'text-terminal-red' : 'text-terminal-dim hover:text-terminal-red'}`}>{armDel === i ? 'click again to delete' : '✕'}</button>
+                      <button onClick={(e) => { e.stopPropagation(); deleteDay(i); }} className={`text-[10px] p-2 lg:p-0 ${armDel === i ? 'text-terminal-red' : 'text-terminal-dim hover:text-terminal-red'}`}>{armDel === i ? 'click again to delete' : '✕'}</button>
                     </td>
                   </tr>
                 ); })}
@@ -428,10 +428,10 @@ export default function RiskManagementPage({ tab }) {
   }, [plainText]);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 lg:p-6 space-y-4 lg:space-y-6">
 
       {/* ── Tab bar (hidden when route-driven via the tab prop) ───────────── */}
-      {!tab && <div className="flex items-center gap-0 border-b border-terminal-border">
+      {!tab && <div className="flex flex-wrap lg:flex-nowrap items-center gap-0 border-b border-terminal-border">
         {[
           { key: 'risk',    label: 'Risk Management'   },
           { key: 'monitor', label: 'Account Monitor'   },
@@ -453,7 +453,7 @@ export default function RiskManagementPage({ tab }) {
       {activeTab === 'reward' && <RewardManagementPage />}
 
       {/* ── Risk tab ─────────────────────────────────────────────────────── */}
-      {activeTab === 'risk' && <div className="space-y-6">
+      {activeTab === 'risk' && <div className="space-y-4 lg:space-y-6">
 
         {/* ── Account Size — single manual entry; feeds RR Calculator + Session Tracker ── */}
         <div className="card p-4 flex flex-wrap items-center gap-4">
@@ -464,7 +464,7 @@ export default function RiskManagementPage({ tab }) {
           {rmMode === 'live' ? (
             <>
               <span className="stat-label">Account</span>
-              <select value={liveAccount} onChange={e => setLiveAccount(e.target.value)} className="input-field text-sm font-mono py-1.5 w-56">
+              <select value={liveAccount} onChange={e => setLiveAccount(e.target.value)} className="input-field text-sm font-mono py-1.5 w-full lg:w-56">
                 <option value="All">All accounts</option>
                 {accounts.map(a => <option key={a.id ?? a.name} value={a.name}>{a.name}</option>)}
               </select>
@@ -475,7 +475,7 @@ export default function RiskManagementPage({ tab }) {
           ) : (
             <>
               <span className="stat-label">Account Size</span>
-              <div className="relative w-48">
+              <div className="relative w-full lg:w-48">
                 <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-sm font-mono text-terminal-muted">$</span>
                 <input type="number" value={balance} onChange={e => setBalance(e.target.value)}
                   onFocus={e => e.target.select()}
@@ -486,10 +486,10 @@ export default function RiskManagementPage({ tab }) {
           )}
         </div>
 
-        <div className="flex gap-6 items-start">
+        <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-stretch lg:items-start">
 
         {/* ── Left: RR Calculator ──────────────────────────────────────── */}
-        <div className="w-64 flex-shrink-0 space-y-4">
+        <div className="w-full lg:w-64 flex-shrink-0 space-y-4">
           <div className="stat-label">RR Calculator</div>
 
           <div className="card p-4 space-y-4">
@@ -497,8 +497,8 @@ export default function RiskManagementPage({ tab }) {
               <div className="flex items-center justify-between">
                 <label className="text-xs font-mono text-terminal-muted block">{riskMode === 'usd' ? 'Risk per trade ($)' : 'Risk %'}</label>
                 <div className="flex items-center rounded border border-terminal-border overflow-hidden">
-                  <button onClick={() => setRiskMode('pct')} className={`px-2 py-0.5 text-[10px] font-mono ${riskMode === 'pct' ? 'bg-terminal-amber/15 text-terminal-amber' : 'text-terminal-muted hover:text-terminal-text'}`}>%</button>
-                  <button onClick={() => setRiskMode('usd')} className={`px-2 py-0.5 text-[10px] font-mono border-l border-terminal-border ${riskMode === 'usd' ? 'bg-terminal-amber/15 text-terminal-amber' : 'text-terminal-muted hover:text-terminal-text'}`}>$</button>
+                  <button onClick={() => setRiskMode('pct')} className={`px-3 py-1.5 lg:px-2 lg:py-0.5 text-[10px] font-mono ${riskMode === 'pct' ? 'bg-terminal-amber/15 text-terminal-amber' : 'text-terminal-muted hover:text-terminal-text'}`}>%</button>
+                  <button onClick={() => setRiskMode('usd')} className={`px-3 py-1.5 lg:px-2 lg:py-0.5 text-[10px] font-mono border-l border-terminal-border ${riskMode === 'usd' ? 'bg-terminal-amber/15 text-terminal-amber' : 'text-terminal-muted hover:text-terminal-text'}`}>$</button>
                 </div>
               </div>
               {riskMode === 'usd' ? (
@@ -578,7 +578,7 @@ export default function RiskManagementPage({ tab }) {
           Set broker risk % = {risk}% of (broker + bank reserve). Bank reserve is manual — update before trading.
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {Array.from({ length: NUM_SLOTS }, (_, i) => (
             <AccountSlot
               key={i}

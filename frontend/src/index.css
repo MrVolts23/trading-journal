@@ -64,6 +64,42 @@
   :root.light ::selection { background: rgba(5, 150, 82, 0.2); color: #059652; }
 }
 
+/* ── App shell ──────────────────────────────────────────────────────────────── */
+/* Fills the window. On a phone, dvh tracks the real visible height and the safe-area padding keeps
+   content clear of the notch and rounded corners in landscape. On desktop all of these are zero. */
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+/* The menu drawer (phone) keeps clear of the notch and the home bar. */
+@media (max-width: 1023px) {
+  .side-drawer {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+  }
+  /* Menu rows: finger-sized on a phone */
+  .side-drawer nav a, .side-drawer nav [role="button"] { min-height: 44px; }
+}
+/* Phone: faint greys that read fine on a desk monitor disappear on a phone held in daylight, so
+   the dimmest text and the hairline borders are lifted a step. Desktop keeps its values. */
+@media (max-width: 1023px) {
+  :root       { --t-border: 44 44 44;    --t-dim: 122 122 122; --t-muted: #9a9a9a; }
+  :root.light { --t-border: 212 212 216; --t-dim: 113 113 122; --t-muted: #5f5f67; }
+}
+/* Touch screens: no rubber-band on the page itself, no grey flash on tap, no double-tap zoom. */
+@media (pointer: coarse) {
+  html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+  * { -webkit-tap-highlight-color: transparent; }
+  a, button, select, input, textarea, label { touch-action: manipulation; }
+  /* Sliders: a thumb a finger can grab */
+  input[type="range"] { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: rgb(var(--t-dim) / 0.6); }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -10px; border-radius: 50%; background: rgb(var(--t-green)); border: 2px solid var(--t-bg); }
+}
+
 @layer components {
   .card {
     @apply bg-terminal-card border border-terminal-border rounded-lg;

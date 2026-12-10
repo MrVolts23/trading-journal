@@ -24,9 +24,15 @@ const mistakeTypesRouter   = require('./routes/mistakeTypes');
 const metadriftRouter      = require('./routes/metadrift');
 const dailySetupRouter     = require('./routes/dailySetup');
 const newsRouter           = require('./routes/news');
+const phoneAccess          = require('./lib/phoneAccess');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+
+// Passcode gate: this machine passes straight through, every other device needs the journal's
+// passcode. Mounted first so nothing (not even a request body) is read from a locked-out device.
+app.use(phoneAccess.gate);
+app.use(phoneAccess.router);
 
 // Allow any localhost origin — covers Vite on 5173, 5174, etc. and direct-to-backend calls
 app.use(cors({
@@ -92,6 +98,7 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`\n🚀 Trading Journal API running on http://localhost:${PORT}`);
   console.log(`   Database: ${path.resolve(__dirname, '../data/journal.db')}\n`);
+  try { phoneAccess.getKey(); } catch (e) { console.error('[phone access] could not prepare the passcode file:', e.message); }
 
   // MT5 trade capture: poll the exporter's drop folder and turn closed positions into journal trades (no-op until the EA runs)
   if (!process.env.GMA_NO_POLL) {

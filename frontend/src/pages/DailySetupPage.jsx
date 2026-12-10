@@ -66,7 +66,7 @@ function ChartBox({ label, onLabelChange, value, onChange }) {
       <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-terminal-border flex-shrink-0">
         <EditableLabel value={label} onChange={onLabelChange} className={labelCls} />
         {value && (
-          <button onClick={() => onChange('')} className="text-terminal-dim hover:text-terminal-red transition-colors" title="Remove chart">
+          <button onClick={() => onChange('')} className="p-2 -m-2 lg:p-0 lg:m-0 text-terminal-dim hover:text-terminal-red transition-colors" title="Remove chart">
             <X className="w-3.5 h-3.5" />
           </button>
         )}
@@ -78,7 +78,7 @@ function ChartBox({ label, onLabelChange, value, onChange }) {
       ) : (
         <button onClick={pick} className="flex-1 flex flex-col items-center justify-center gap-2 text-terminal-dim hover:text-terminal-text hover:bg-terminal-hover transition-colors">
           <Upload className="w-6 h-6" />
-          <span className="text-xs font-mono">Click to upload</span>
+          <span className="text-xs font-mono"><span className="lg:hidden">Tap</span><span className="hidden lg:inline">Click</span> to upload</span>
         </button>
       )}
       <input ref={inputRef} type="file" accept="image/*" onChange={onFile} className="hidden" />
@@ -122,9 +122,9 @@ function MiniCalendar({ value, onChange }) {
   return (
     <div className="rounded border border-terminal-border bg-terminal-card p-3">
       <div className="flex items-center justify-between mb-2">
-        <button onClick={() => step(-1)} className="text-terminal-dim hover:text-terminal-text"><ChevronLeft className="w-4 h-4" /></button>
+        <button onClick={() => step(-1)} className="p-2 -m-2 lg:p-0 lg:m-0 text-terminal-dim hover:text-terminal-text"><ChevronLeft className="w-4 h-4" /></button>
         <span className="text-xs font-mono text-terminal-text">{MONTHS[view.m]} {view.y}</span>
-        <button onClick={() => step(1)} className="text-terminal-dim hover:text-terminal-text"><ChevronRight className="w-4 h-4" /></button>
+        <button onClick={() => step(1)} className="p-2 -m-2 lg:p-0 lg:m-0 text-terminal-dim hover:text-terminal-text"><ChevronRight className="w-4 h-4" /></button>
       </div>
       <div className="grid grid-cols-7 gap-1 mb-1">
         {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
@@ -257,10 +257,10 @@ export default function DailySetupPage() {
     ? (entry.outcome === 'loss' ? -1 : 1) * Math.abs(rNum) * oneR : null;
 
   return (
-    <div className="p-3 h-full flex flex-col gap-2.5 min-h-0">
+    <div className="p-3 lg:h-full flex flex-col gap-2.5 min-h-0">
       {/* ── Symbol switcher (top) ───────────────────────────────────────────── */}
       <div className="flex items-center justify-between gap-4 flex-wrap flex-shrink-0">
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-x-3 gap-y-2.5 lg:gap-2 flex-wrap">
           <span className={`${labelCls} mr-1`}>Symbol</span>
           {symbols.map(sym => (
             <div key={sym} className="relative group">
@@ -273,7 +273,7 @@ export default function DailySetupPage() {
                 }`}
               >{sym}</button>
               {symbols.length > 1 && (
-                <button onClick={() => removeSymbol(sym)} className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-terminal-surface border border-terminal-border text-terminal-dim hover:text-terminal-red opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center" title={`Remove ${sym}`}>
+                <button onClick={() => removeSymbol(sym)} className="absolute -top-2 -right-2 lg:-top-1.5 lg:-right-1.5 w-5 h-5 lg:w-4 lg:h-4 rounded-full bg-terminal-surface border border-terminal-border text-terminal-dim hover:text-terminal-red opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity flex items-center justify-center" title={`Remove ${sym}`}>
                   <X className="w-2.5 h-2.5" />
                 </button>
               )}
@@ -296,7 +296,7 @@ export default function DailySetupPage() {
       </div>
 
       {/* ── 2×2 quadrant: Chart 1 | Chart 2 / Chart 3 | Data cluster ─────────── */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 xl:grid-rows-2 gap-3 flex-1 min-h-0">
+      <div className="grid grid-cols-1 xl:grid-cols-2 xl:grid-rows-2 gap-3 lg:flex-1 lg:min-h-0">
         {/* Info box — top-left quadrant */}
         <div className="rounded border border-terminal-border bg-terminal-surface p-3 space-y-2.5 overflow-auto min-h-0">
           {/* Calendar + Checklist side by side */}

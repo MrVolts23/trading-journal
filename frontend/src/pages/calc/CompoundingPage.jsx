@@ -213,9 +213,9 @@ export default function CompoundingPage() {
   const contribLabel = (params.contribution || 0) < 0 ? 'Withdraw' : 'Add';
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-3 lg:p-6 space-y-4 lg:space-y-5">
       {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-0">
         <div>
           <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">Compounding</div>
           <div className="text-sm font-mono text-terminal-text mt-0.5">What a balance grows to when every period compounds.</div>
@@ -224,12 +224,12 @@ export default function CompoundingPage() {
             {(params.contribution || 0) !== 0 ? `, ${contribLabel.toLowerCase()}ing ${fmtShort(Math.abs(params.contribution))} ${unitW.per}` : ''}
           </div>
         </div>
-        <div className="flex items-center gap-6">
-          <div className="text-right">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-x-6 gap-y-2 lg:gap-6">
+          <div className="text-left lg:text-right">
             <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">Ending balance</div>
             <div className="text-2xl font-mono font-bold text-terminal-green">{fmtMoney(sim.end)}</div>
           </div>
-          <div className="text-right">
+          <div className="text-left lg:text-right">
             <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">Total gain</div>
             <div className={`text-2xl font-mono font-bold ${totalGain >= 0 ? 'text-terminal-text' : 'text-terminal-red'}`}>
               {totalGain >= 0 ? '+' : ''}{fmtMoney(totalGain)}
@@ -238,7 +238,7 @@ export default function CompoundingPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-[300px_1fr] gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-4 lg:gap-6 items-start">
 
         {/* ── LEFT: Inputs ───────────────────────────────────────────────── */}
         <div className="space-y-4">
@@ -392,7 +392,7 @@ export default function CompoundingPage() {
                 <span className="text-[10px] font-mono text-terminal-dim">Shown as a dashed line on the chart.</span>
                 {hasTarget && (
                   <button onClick={() => set('targetBal', null)}
-                    className="text-[10px] font-mono px-2 py-0.5 rounded border border-terminal-border text-terminal-dim hover:border-terminal-green hover:text-terminal-green transition-colors">
+                    className="text-[10px] font-mono px-3 py-1.5 lg:px-2 lg:py-0.5 rounded border border-terminal-border text-terminal-dim hover:border-terminal-green hover:text-terminal-green transition-colors">
                     Clear
                   </button>
                 )}
@@ -406,12 +406,12 @@ export default function CompoundingPage() {
 
           {/* Headline card */}
           <div className="card p-4 space-y-3">
-            <div className="flex items-start justify-between">
+            <div className="flex flex-wrap lg:flex-nowrap items-start justify-between gap-x-6 gap-y-3 lg:gap-0">
               <div>
                 <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">Ending balance after {unitCount(periods, params.unit)}</div>
                 <div className="text-3xl font-mono font-bold text-terminal-green">{fmtMoney(sim.end)}</div>
               </div>
-              <div className="text-right">
+              <div className="text-left lg:text-right">
                 <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">Total gain from growth</div>
                 <div className={`text-3xl font-mono font-bold ${totalGain >= 0 ? 'text-terminal-text' : 'text-terminal-red'}`}>
                   {totalGain >= 0 ? '+' : ''}{fmtMoney(totalGain)}
@@ -476,6 +476,8 @@ export default function CompoundingPage() {
 
           {/* Period table */}
           <div className="card overflow-hidden">
+            <div className="overflow-x-auto lg:overflow-x-visible">
+            <div className="min-w-[560px] lg:min-w-0">
             <div className="grid grid-cols-[4rem_1fr_1fr_1fr_1fr] border-b border-terminal-border bg-terminal-surface">
               {[unitW.one.toUpperCase(), 'START', 'GAIN', 'ADD / WITHDRAW', 'END'].map(h => (
                 <div key={h} className="px-3 py-2 text-[10px] font-mono text-terminal-dim">{h}</div>
@@ -503,6 +505,8 @@ export default function CompoundingPage() {
                   </div>
                 );
               })}
+            </div>
+            </div>
             </div>
           </div>
         </div>

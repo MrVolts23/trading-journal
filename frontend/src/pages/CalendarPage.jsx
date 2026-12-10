@@ -5,6 +5,17 @@ import { useOutletContext } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Zap } from 'lucide-react';
 import { getCalendar, getMetaDriftCalendar, getNewsEvents, getTrades } from '../lib/api';
 import { fmtCurrency, MONTH_NAMES } from '../lib/utils';
+import { isPhoneLayout } from '../lib/phone';
+
+// Phone: a popover has nowhere to float, so it becomes a sheet that rises from the bottom edge,
+// over a dimmed page. Tapping the dimmed page (or Done) closes it.
+const SHEET_STYLE = { position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 9999, maxHeight: '72dvh', paddingBottom: 'env(safe-area-inset-bottom)' };
+function SheetBackdrop({ onClose }) {
+  return <div className="fixed inset-0 bg-black/60" style={{ zIndex: 9998 }} onClick={e => { e.stopPropagation(); onClose(); }} aria-hidden="true" />;
+}
+function SheetDone({ onClose }) {
+  return <button onClick={e => { e.stopPropagation(); onClose(); }} className="text-xs font-mono font-semibold text-terminal-green px-2 py-1 -mr-2">Done</button>;
+}
 
 const IMPACT_COLOR = { High: '#ef4444', Medium: '#f59e0b' };
 const IMPACT_DOT   = { High: 'bg-red-500', Medium: 'bg-amber-400' };
@@ -51,6 +62,7 @@ function calcPopupPos(anchorRect, popupW, maxH) {
 function NewsPopup({ events, dateStr, anchorRect, onClose }) {
   const ref = useRef(null);
   useEffect(() => {
+    if (isPhoneLayout()) return undefined; // the sheet's dimmed backdrop closes it
     function handleClick(e) { if (ref.current && !ref.current.contains(e.target)) onClose(); }
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
@@ -59,14 +71,20 @@ function NewsPopup({ events, dateStr, anchorRect, onClose }) {
   const popupW = 288;
   const maxH   = 340;
   const { left, top } = calcPopupPos(anchorRect, popupW, maxH);
+  const sheet = isPhoneLayout();
 
   return createPortal(
+    <>
+    {sheet && <SheetBackdrop onClose={onClose} />}
     <div ref={ref}
-      className="rounded-lg border border-terminal-border bg-terminal-bg shadow-2xl p-3 space-y-2 overflow-y-auto"
-      style={{ position: 'fixed', top, left, width: popupW, maxHeight: maxH, zIndex: 9999 }}
+      className={`border border-terminal-border bg-terminal-bg shadow-2xl space-y-2 overflow-y-auto ${sheet ? 'rounded-t-2xl p-4' : 'rounded-lg p-3'}`}
+      style={sheet ? SHEET_STYLE : { position: 'fixed', top, left, width: popupW, maxWidth: 'calc(100vw - 16px)', maxHeight: `min(${maxH}px, calc(100vh - 16px))`, zIndex: 9999 }}
       onClick={e => e.stopPropagation()}
     >
-      <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest mb-1">News Events</div>
+      <div className="flex items-center justify-between mb-1">
+        <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">News Events</div>
+        {sheet && <SheetDone onClose={onClose} />}
+      </div>
       {events.map((ev, i) => (
         <div key={i} className="space-y-0.5">
           <div className="flex items-center gap-1.5">
@@ -88,7 +106,8 @@ function NewsPopup({ events, dateStr, anchorRect, onClose }) {
           {i < events.length - 1 && <div className="border-t border-terminal-border/40 pt-1.5" />}
         </div>
       ))}
-    </div>,
+    </div>
+    </>,
     document.body
   );
 }
@@ -106,6 +125,7 @@ function TradesPopup({ dateStr, anchorRect, account, onClose }) {
   }, [dateStr, account]);
 
   useEffect(() => {
+    if (isPhoneLayout()) return undefined; // the sheet's dimmed backdrop closes it
     function handleClick(e) { if (ref.current && !ref.current.contains(e.target)) onClose(); }
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
@@ -114,30 +134,34 @@ function TradesPopup({ dateStr, anchorRect, account, onClose }) {
   const popupW = 300;
   const maxH   = 360;
   const { left, top } = calcPopupPos(anchorRect, popupW, maxH);
+  const sheet = isPhoneLayout();
 
   const netOf = (t) => (t.pnl == null ? null : (t.pnl || 0) + (t.commission || 0) + (t.swap || 0));
   const totalPnl = trades.reduce((s, t) => s + (netOf(t) || 0), 0);
 
   return createPortal(
+    <>
+    {sheet && <SheetBackdrop onClose={onClose} />}
     <div ref={ref}
-      className="rounded-lg border border-terminal-border bg-terminal-bg shadow-2xl overflow-hidden"
-      style={{ position: 'fixed', top, left, width: popupW, maxHeight: maxH, zIndex: 9999 }}
+      className={`border border-terminal-border bg-terminal-bg shadow-2xl overflow-hidden ${sheet ? 'rounded-t-2xl flex flex-col' : 'rounded-lg'}`}
+      style={sheet ? SHEET_STYLE : { position: 'fixed', top, left, width: popupW, maxWidth: 'calc(100vw - 16px)', maxHeight: `min(${maxH}px, calc(100vh - 16px))`, zIndex: 9999 }}
       onClick={e => e.stopPropagation()}
     >
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-terminal-border bg-terminal-surface">
-        <span className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">
+      <div className={`flex items-center justify-between border-b border-terminal-border bg-terminal-surface flex-shrink-0 ${sheet ? 'px-4 py-3 gap-3' : 'px-3 py-2'}`}>
+        <span className={`font-mono text-terminal-dim uppercase tracking-widest ${sheet ? 'text-xs' : 'text-[10px]'}`}>
           {new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
         </span>
         {!loading && trades.length > 0 && (
-          <span className={`text-xs font-mono font-bold ${totalPnl >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
+          <span className={`font-mono font-bold ${sheet ? 'text-sm ml-auto' : 'text-xs'} ${totalPnl >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
             {fmtCurrency(totalPnl, true)}
           </span>
         )}
+        {sheet && <SheetDone onClose={onClose} />}
       </div>
 
       {/* Trade list */}
-      <div className="overflow-y-auto" style={{ maxHeight: maxH - 40 }}>
+      <div className="overflow-y-auto" style={sheet ? { minHeight: 0 } : { maxHeight: `min(${maxH - 40}px, calc(100vh - 56px))` }}>
         {loading ? (
           <div className="px-3 py-4 text-xs font-mono text-terminal-dim text-center animate-pulse">Loading…</div>
         ) : trades.length === 0 ? (
@@ -178,7 +202,8 @@ function TradesPopup({ dateStr, anchorRect, account, onClose }) {
           })
         )}
       </div>
-    </div>,
+    </div>
+    </>,
     document.body
   );
 }
@@ -215,6 +240,10 @@ function getPnlColor(pnl, maxAbs, isLight) {
     return `rgba(${r + 50}, 20, 20, ${0.15 + intensity * 0.5})`;
   }
 }
+
+// Month grid columns. Desktop: 5 trading days + 2 slim weekend placeholders + week total.
+// Phone: 5 trading days + 2 slivers; the week total sits in a strip under each week.
+const CAL_COLS = 'grid-cols-[repeat(5,minmax(0,1fr))_repeat(2,6px)] lg:grid-cols-[repeat(5,1fr)_repeat(2,0.22fr)_1fr]';
 
 function getPnlTextColor(pnl) {
   if (!pnl) return 'text-terminal-muted';
@@ -364,10 +393,10 @@ export default function CalendarPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-3 lg:p-6 space-y-4 lg:space-y-6">
       {/* ── HEADER ──────────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 lg:gap-0">
+        <div className="flex items-center gap-2 lg:gap-4">
           <button onClick={prevMonth} className="btn-ghost p-2"><ChevronLeft className="w-4 h-4" /></button>
           <h2 className="text-xl font-mono font-semibold text-terminal-text">
             {MONTH_NAMES[month - 1]} {year}
@@ -375,23 +404,23 @@ export default function CalendarPage() {
           <button onClick={nextMonth} className="btn-ghost p-2"><ChevronRight className="w-4 h-4" /></button>
           <button
             onClick={() => { setMonth(new Date().getMonth() + 1); setYear(new Date().getFullYear()); }}
-            className="text-xs font-mono text-terminal-muted hover:text-terminal-green transition-colors ml-2"
+            className="text-xs font-mono text-terminal-muted hover:text-terminal-green transition-colors ml-2 p-2 lg:p-0"
           >
             Today
           </button>
         </div>
-        <div className="flex gap-6 items-center">
-          <div className="text-right">
+        <div className="flex gap-6 items-center justify-between lg:justify-start">
+          <div className="text-left lg:text-right">
             <div className="stat-label">Month P&L</div>
             <div className={`text-lg font-mono font-bold ${monthPnl >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
               {fmtCurrency(monthPnl, true)}
             </div>
           </div>
-          <div className="text-right">
+          <div className="text-left lg:text-right">
             <div className="stat-label">Trades</div>
             <div className="text-lg font-mono font-bold text-terminal-text">{monthTrades}</div>
           </div>
-          <div className="text-right">
+          <div className="text-left lg:text-right">
             <div className="stat-label">Win Rate</div>
             <div className={`text-lg font-mono font-bold ${parseFloat(monthWinRate) >= 50 ? 'text-terminal-green' : 'text-terminal-amber'}`}>
               {monthWinRate}%
@@ -403,10 +432,11 @@ export default function CalendarPage() {
       {/* ── CALENDAR GRID ───────────────────────────────────────────────── */}
       <div className="card overflow-hidden">
         {/* Custom grid: 5 trading days (1fr) + 2 slim weekend placeholders (0.25fr) + week total (1fr) */}
-        <div className="grid border-b border-terminal-border" style={{ gridTemplateColumns: 'repeat(5, 1fr) repeat(2, 0.22fr) 1fr' }}>
+        <div className={`grid ${CAL_COLS} border-b border-terminal-border`}>
           {['MON','TUE','WED','THU','FRI','SAT','SUN','WEEK'].map((d, i) => (
             <div key={i} className={`py-2 px-1 text-xs font-mono text-center ${
-              d === 'WEEK' ? 'bg-terminal-surface border-l border-terminal-border text-terminal-dim'
+              d === 'WEEK' ? 'bg-terminal-surface border-l border-terminal-border text-terminal-dim max-lg:hidden'
+              : i >= 5 ? 'text-terminal-dim max-lg:invisible max-lg:px-0 max-lg:overflow-hidden'
               : 'text-terminal-dim'
             }`}>
               {d}
@@ -424,7 +454,7 @@ export default function CalendarPage() {
             const isCurrentWeek = week.some(cell => cell.dateStr === today);
             const hasWeekData = wt && wt.trades > 0 && !(isWeekend && isCurrentWeek);
             return (
-              <div key={wi} className="grid border-b border-terminal-border last:border-b-0" style={{ gridTemplateColumns: 'repeat(5, 1fr) repeat(2, 0.22fr) 1fr' }}>
+              <div key={wi} className={`grid ${CAL_COLS} border-b border-terminal-border last:border-b-0`}>
                 {week.map((cell, di) => {
                   const data    = calData[cell.dateStr];
                   const isToday = cell.dateStr === today;
@@ -438,8 +468,7 @@ export default function CalendarPage() {
                     return (
                       <div
                         key={di}
-                        className="border-r border-terminal-border/30 bg-terminal-surface/20"
-                        style={{ minHeight: '140px' }}
+                        className="border-r border-terminal-border/30 bg-terminal-surface/20 min-h-[80px] lg:min-h-[140px]"
                       />
                     );
                   }
@@ -449,8 +478,7 @@ export default function CalendarPage() {
                     return (
                       <div
                         key={di}
-                        className="border-r border-terminal-border/50 bg-terminal-surface/30"
-                        style={{ minHeight: '140px' }}
+                        className="border-r border-terminal-border/50 bg-terminal-surface/30 min-h-[80px] lg:min-h-[140px]"
                       />
                     );
                   }
@@ -467,10 +495,10 @@ export default function CalendarPage() {
                   return (
                     <div
                       key={di}
-                      className={`border-r border-terminal-border/50 p-2 flex flex-col relative ${
+                      className={`border-r border-terminal-border/50 px-0.5 py-1 sm:p-1.5 lg:p-2 min-h-[80px] lg:min-h-[140px] max-lg:min-w-0 flex flex-col relative ${
                         isToday ? 'ring-1 ring-inset ring-terminal-green/40' : ''
                       } ${data ? 'cursor-pointer hover:brightness-110 transition-all' : ''}`}
-                      style={{ minHeight: '140px', backgroundColor: bg }}
+                      style={{ backgroundColor: bg }}
                       onClick={data ? (e) => {
                         if (e.target.closest('button')) return; // don't steal news button clicks
                         setOpenNews(null);
@@ -495,31 +523,31 @@ export default function CalendarPage() {
                       {data ? (
                         <>
                           {data.open_balance != null && (
-                            <div className="text-[11px] font-mono leading-tight" style={{ color: 'rgba(255,255,255,0.65)' }}>
+                            <div className="hidden sm:block text-[11px] font-mono leading-tight" style={{ color: 'rgba(255,255,255,0.65)' }}>
                               ↑ {fmtCurrency(data.open_balance)}
                             </div>
                           )}
-                          <div className={`text-base font-mono font-bold leading-tight mt-0.5 ${cellText}`}>
+                          <div className={`text-[9px] sm:text-sm lg:text-base max-lg:break-all font-mono font-bold leading-tight sm:leading-tight lg:leading-tight mt-0.5 ${cellText}`}>
                             {fmtCurrency(data.daily_pnl, true)}
                           </div>
                           {data.close_balance != null && (
-                            <div className="text-[11px] font-mono leading-tight" style={{ color: 'rgba(255,255,255,0.65)' }}>
+                            <div className="hidden sm:block text-[11px] font-mono leading-tight" style={{ color: 'rgba(255,255,255,0.65)' }}>
                               ↓ {fmtCurrency(data.close_balance)}
                             </div>
                           )}
                           {cellActivity != null && (
-                            <div className="text-[11px] font-mono font-bold leading-tight mt-1" style={{
+                            <div className="text-[8px] sm:text-[11px] max-lg:break-words font-mono font-bold leading-tight mt-1" style={{
                               color: cellActivity < 0 ? '#f87171' : '#4ade80',
                             }}>
                               {cellActivity < 0 ? '⬇ Withdrawal ' : '⬆ Deposit '}
                               {fmtCurrency(Math.abs(cellActivity))}
                             </div>
                           )}
-                          <div className="text-xs font-mono mt-1" style={{ color: 'rgba(255,255,255,0.55)' }}>
+                          <div className="text-[9px] sm:text-xs font-mono mt-1" style={{ color: 'rgba(255,255,255,0.55)' }}>
                             {data.trade_count} trade{data.trade_count !== 1 ? 's' : ''}
                           </div>
                           {winRate && (
-                            <div className="text-xs font-mono mt-auto font-semibold" style={{ color: 'rgba(255,255,255,0.75)' }}>
+                            <div className="text-[9px] sm:text-xs font-mono mt-auto font-semibold" style={{ color: 'rgba(255,255,255,0.75)' }}>
                               {winRate}% WR
                             </div>
                           )}
@@ -530,10 +558,10 @@ export default function CalendarPage() {
 
                       {/* Lightning bolt — news events indicator */}
                       {cellNews.length > 0 && (
-                        <div className="absolute bottom-1.5 right-1.5">
+                        <div className="absolute top-0 right-0 lg:top-auto lg:bottom-1.5 lg:right-1.5">
                           <button
                             onClick={e => { e.stopPropagation(); setOpenNews(newsOpen ? null : { dateStr: cell.dateStr, rect: e.currentTarget.getBoundingClientRect() }); }}
-                            className="flex items-center gap-0.5 px-1 py-0.5 rounded transition-colors hover:bg-black/20"
+                            className="flex items-center gap-0.5 p-1.5 lg:px-1 lg:py-0.5 rounded transition-colors hover:bg-black/20"
                             title={`${cellNews.length} news event${cellNews.length !== 1 ? 's' : ''}`}
                           >
                             <Zap className="w-3 h-3 flex-shrink-0" style={{ color: hasHigh ? '#ef4444' : '#f59e0b' }} />
@@ -550,15 +578,16 @@ export default function CalendarPage() {
                   );
                 })}
                 {/* Week total — only in-month Mon–Fri days */}
-                <div className="bg-terminal-surface border-l border-terminal-border p-2 flex flex-col justify-center items-center" style={{ minHeight: '140px' }}>
+                <div className={`bg-terminal-surface border-l border-terminal-border p-2 flex-col justify-center items-center lg:min-h-[140px] max-lg:col-span-full max-lg:flex-row max-lg:gap-3 max-lg:py-1.5 max-lg:border-l-0 max-lg:border-t ${hasWeekData ? 'flex' : 'hidden lg:flex'}`}>
+                  <span className="lg:hidden text-[10px] font-mono text-terminal-dim">WEEK</span>
                   {hasWeekData ? (
                     <>
                       <div className={`text-sm font-mono font-bold ${wt.pnl >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
                         {fmtCurrency(wt.pnl, true)}
                       </div>
-                      <div className="text-[10px] font-mono text-terminal-dim mt-1">{wt.trades} trades</div>
+                      <div className="text-[10px] font-mono text-terminal-dim mt-0 lg:mt-1">{wt.trades} trades</div>
                       {(wt.wins + wt.losses) > 0 && (
-                        <div className={`text-[10px] font-mono mt-0.5 ${
+                        <div className={`text-[10px] font-mono mt-0 lg:mt-0.5 ${
                           (wt.wins / (wt.wins + wt.losses)) >= 0.5 ? 'text-terminal-green' : 'text-terminal-amber'
                         }`}>
                           {((wt.wins / (wt.wins + wt.losses)) * 100).toFixed(0)}% WR
@@ -574,7 +603,7 @@ export default function CalendarPage() {
       </div>
 
       {/* ── LEGEND ──────────────────────────────────────────────────────── */}
-      <div className="flex items-center gap-4 text-xs font-mono text-terminal-muted">
+      <div className="flex flex-wrap lg:flex-nowrap items-center gap-x-4 gap-y-1 text-xs font-mono text-terminal-muted">
         <span>Color intensity = P&L magnitude</span>
         <div className="flex items-center gap-1.5">
           <div className="w-3 h-3 rounded" style={{ backgroundColor: isLight ? 'rgba(22,163,74,0.55)' : 'rgba(0,150,50,0.6)' }} />

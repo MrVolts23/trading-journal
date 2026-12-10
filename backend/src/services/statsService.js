@@ -421,8 +421,7 @@ function activityRows(db, filters, { from = null, to = null }) {
 
 // The equity curve for the filtered account and date range. With a range, the curve opens at the
 // balance the account actually had going into the range (seed + everything before dateStart) and
-// peak / drawdown are measured inside the range only. The FTMO floor and target always come from
-// the account's real starting balance, never from the range.
+// peak / drawdown are measured inside the range only.
 function getEquityCurve(filters = {}) {
   const db = getDb();
   const { one } = accountScope(filters);
@@ -452,7 +451,6 @@ function getEquityCurve(filters = {}) {
     if (dd < maxDd) { maxDd = dd; maxDdPct = peak > 0 ? dd / peak : 0; }
     points.push({ date, balance: parseFloat(balance.toFixed(2)), day_pnl: parseFloat(e.pnl.toFixed(2)), activity: e.activity || 0, trades: e.trades, wins: e.wins, losses: e.losses, peak: parseFloat(peak.toFixed(2)), drawdown: parseFloat(dd.toFixed(2)) });
   }
-  const isFtmo = one && accounts[0]?.broker === 'FTMO';
   return {
     start_balance: startBalance,          // balance going into the range (= initial when no range)
     initial_balance: seed,                // what the account opened with
@@ -462,8 +460,6 @@ function getEquityCurve(filters = {}) {
     max_drawdown_pct: parseFloat((maxDdPct * 100).toFixed(2)),
     ranged: !!(from || to),
     account: one, broker: accounts[0]?.broker || null,
-    // FTMO 2-Step lines, drawn on the charts for a single FTMO account
-    ftmo: isFtmo ? { floor: seed * 0.9, daily_allowance: seed * 0.05, target: seed * 1.10 } : null,
     points,
   };
 }

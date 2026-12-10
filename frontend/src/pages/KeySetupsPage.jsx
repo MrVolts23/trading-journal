@@ -99,7 +99,7 @@ function SetupCard({ setup, isActive, onClick }) {
 // ── Empty State ───────────────────────────────────────────────────────────────
 function EmptyState({ onNew }) {
   return (
-    <div className="flex flex-col items-center justify-center h-full gap-5 text-center px-8">
+    <div className="flex flex-col items-center justify-center h-full gap-5 text-center px-8 py-12 lg:py-0">
       <div className="w-16 h-16 rounded-full border-2 border-dashed border-terminal-border flex items-center justify-center">
         <Layers className="w-7 h-7 text-terminal-dim" />
       </div>
@@ -149,7 +149,7 @@ function TagInput({ tags, onChange }) {
           <span key={tag} className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-terminal-border/50 text-[10px] font-mono text-terminal-muted">
             #{tag}
             <button onClick={() => onChange(tags.filter(t => t !== tag))}
-              className="hover:text-terminal-red transition-colors leading-none">×</button>
+              className="hover:text-terminal-red transition-colors leading-none p-1 -m-1 lg:p-0 lg:m-0">×</button>
           </span>
         ))}
         <input
@@ -305,25 +305,25 @@ export default function KeySetupsPage() {
   };
 
   return (
-    <div className="flex h-full overflow-hidden relative">
+    <div className="flex flex-col lg:flex-row lg:h-full lg:overflow-hidden relative">
 
       {/* Toast */}
       {toast && (
-        <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 bg-terminal-green text-black text-xs font-mono font-semibold rounded shadow-lg pointer-events-none animate-pulse">
+        <div className="fixed bottom-12 lg:bottom-auto lg:absolute lg:top-4 left-1/2 -translate-x-1/2 z-50 w-max max-w-[calc(100vw-1.5rem)] lg:w-auto lg:max-w-none text-center lg:text-left px-4 py-2 bg-terminal-green text-black text-xs font-mono font-semibold rounded shadow-lg pointer-events-none animate-pulse">
           {toast}
         </div>
       )}
 
       {/* ── LEFT: List + Grid ─────────────────────────────────────────────── */}
-      <div className={`flex flex-col flex-shrink-0 border-r border-terminal-border ${selected ? 'w-[480px]' : 'flex-1'}`}>
+      <div className={`flex-col flex-shrink-0 lg:border-r border-terminal-border ${selected ? 'hidden lg:flex lg:w-[480px]' : 'flex flex-1'}`}>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b border-terminal-border flex-shrink-0 bg-terminal-surface">
+        <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 lg:gap-0 px-3 lg:px-5 py-3.5 border-b border-terminal-border flex-shrink-0 bg-terminal-surface">
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-terminal-green" />
-            <h1 className="text-sm font-mono font-semibold text-terminal-text">Key Setups</h1>
+            <Layers className="hidden lg:block w-4 h-4 text-terminal-green" />
+            <h1 className="hidden lg:block text-sm font-mono font-semibold text-terminal-text">Key Setups</h1>
             {!loading && (
-              <span className="text-[10px] font-mono text-terminal-dim">
+              <span className="text-xs lg:text-[10px] font-mono text-terminal-muted lg:text-terminal-dim">
                 {setups.length} setup{setups.length !== 1 ? 's' : ''}
               </span>
             )}
@@ -359,7 +359,7 @@ export default function KeySetupsPage() {
 
         {/* Error bar */}
         {error && (
-          <div className="mx-4 mt-3 p-2.5 bg-red-950 border border-red-900 rounded text-[11px] font-mono text-red-400 flex items-center justify-between">
+          <div className="mx-3 lg:mx-4 mt-3 p-2.5 bg-red-950 border border-red-900 rounded text-[11px] font-mono text-red-400 flex items-center justify-between">
             ⚠ {error}
             <button onClick={() => setError('')} className="ml-2 text-red-600 hover:text-red-400">×</button>
           </div>
@@ -373,7 +373,7 @@ export default function KeySetupsPage() {
         ) : setups.length === 0 ? (
           <EmptyState onNew={handleNew} />
         ) : (
-          <div className={`flex-1 overflow-auto p-4 grid gap-3 ${selected ? 'grid-cols-1' : 'grid-cols-2 xl:grid-cols-3'}`}>
+          <div className={`flex-1 lg:overflow-auto p-3 lg:p-4 grid gap-3 ${selected ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3'}`}>
             {setups.map(s => (
               <SetupCard
                 key={s.id}
@@ -388,10 +388,10 @@ export default function KeySetupsPage() {
 
       {/* ── RIGHT: Edit panel ─────────────────────────────────────────────── */}
       {selected && (
-        <div className="flex-1 flex flex-col overflow-hidden min-w-[380px]">
+        <div className="flex-1 flex flex-col lg:overflow-hidden min-w-0 lg:min-w-[380px]">
 
           {/* Panel header */}
-          <div className="flex items-center justify-between px-5 py-3 border-b border-terminal-border flex-shrink-0 bg-terminal-surface">
+          <div className="sticky top-0 z-10 lg:static lg:z-auto flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 lg:gap-0 px-3 lg:px-5 py-2 lg:py-3 border-b border-terminal-border flex-shrink-0 bg-terminal-surface">
             <span className="text-sm font-mono font-semibold text-terminal-text truncate max-w-[260px]">
               {isNew ? 'New Key Setup' : (draft.name || 'Untitled')}
             </span>
@@ -423,14 +423,14 @@ export default function KeySetupsPage() {
                 <Save className="w-3.5 h-3.5" />
                 {saving ? 'Saving…' : 'Save'}
               </button>
-              <button onClick={() => setSelected(null)} className="btn-ghost p-1.5">
+              <button onClick={() => setSelected(null)} className="btn-ghost p-2 lg:p-1.5">
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
           {/* Fields */}
-          <div className="flex-1 overflow-auto p-5 space-y-5">
+          <div className="flex-1 lg:overflow-auto p-3 lg:p-5 space-y-5">
 
             {/* Setup name */}
             <div>
@@ -510,7 +510,7 @@ export default function KeySetupsPage() {
                   value={draft.video_url}
                   onChange={e => setDraft(d => ({ ...d, video_url: e.target.value }))}
                   placeholder="Paste Google Drive or YouTube link…"
-                  className="input-field text-sm flex-1"
+                  className="input-field text-sm flex-1 min-w-0"
                 />
                 {draft.video_url && (
                   <a
@@ -544,7 +544,7 @@ export default function KeySetupsPage() {
                   />
                   <button
                     onClick={() => setDraft(d => ({ ...d, screenshot: null }))}
-                    className="absolute top-2 right-2 p-1.5 rounded bg-black/70 text-terminal-red opacity-0 group-hover:opacity-100 transition-opacity border border-terminal-red/40"
+                    className="absolute top-2 right-2 p-2 lg:p-1.5 rounded bg-black/70 text-terminal-red opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity border border-terminal-red/40"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -555,7 +555,7 @@ export default function KeySetupsPage() {
                   className="flex items-center gap-2 px-4 py-3 w-full rounded border border-dashed border-terminal-border text-terminal-muted hover:border-terminal-green hover:text-terminal-green transition-colors text-xs font-mono"
                 >
                   <Camera className="w-4 h-4" />
-                  Click to attach a chart screenshot
+                  <span className="lg:hidden">Tap</span><span className="hidden lg:inline">Click</span> to attach a chart screenshot
                 </button>
               )}
               <input ref={screenshotRef} type="file" accept="image/*" className="hidden"

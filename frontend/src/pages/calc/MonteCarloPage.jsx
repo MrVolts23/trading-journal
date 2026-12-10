@@ -255,17 +255,17 @@ export default function MonteCarloPage() {
   const riskDollarsFixed = params.startBal * params.riskPct / 100;
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-3 lg:p-6 space-y-4 lg:space-y-5">
       {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-0">
         <div>
           <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">Monte Carlo</div>
           <div className="text-sm font-mono text-terminal-text mt-1">
             Shuffle your stats over the next {params.trades} trades, many times, to see what luck can do to you.
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="text-right">
+        <div className="flex items-center justify-between lg:justify-start gap-3">
+          <div className="text-left lg:text-right">
             <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">Seed</div>
             <div className="text-xs font-mono text-terminal-muted">{params.seed}</div>
           </div>
@@ -276,7 +276,7 @@ export default function MonteCarloPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-[300px_1fr] gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-4 lg:gap-6 items-start">
 
         {/* ── LEFT: Inputs ───────────────────────────────────────────────── */}
         <div className="space-y-4">
@@ -366,7 +366,7 @@ export default function MonteCarloPage() {
 
           {/* Headline stats */}
           <div className="card p-4 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-1 lg:gap-0">
               <div className="stat-label">What The Runs Say</div>
               <span className={`text-[10px] font-mono uppercase tracking-widest ${computing ? 'text-amber-400' : 'text-terminal-dim'}`}>
                 {computing ? 'computing' : `${(r?.runs ?? params.runs).toLocaleString()} runs of ${r?.trades ?? params.trades} trades`}
@@ -377,7 +377,7 @@ export default function MonteCarloPage() {
               <div className="py-8 text-center text-terminal-muted font-mono text-sm">Running the first batch...</div>
             ) : (
               <div className={`space-y-3 transition-opacity ${computing ? 'opacity-50' : 'opacity-100'}`}>
-                <div className="flex items-start justify-between">
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-0">
                   <div>
                     <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">Median ending balance</div>
                     <div className={`text-3xl font-mono font-bold ${r.medianEnd >= r.startBal ? 'text-terminal-green' : 'text-terminal-red'}`}>{fmtFull(r.medianEnd)}</div>
@@ -385,7 +385,7 @@ export default function MonteCarloPage() {
                       Half the runs ended above this, half below. You started with {fmtFull(r.startBal)}.
                     </div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-left lg:text-right">
                     <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">Chance of ruin</div>
                     <div className={`text-3xl font-mono font-bold ${r.ruinPct > 5 ? 'text-terminal-red' : 'text-terminal-text'}`}>{pctStr(r.ruinPct)}</div>
                     <div className="text-xs font-mono text-terminal-dim mt-0.5">of runs touched the {params.ruinPct}% ruin line</div>

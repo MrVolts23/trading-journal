@@ -9,6 +9,7 @@ import {
   getPlanAdherence, getSymbolPerformance, getDailyPnl, getEquityCurve,
   getSessionHeatmap, getStreaks,
 } from '../lib/api';
+import { isPhoneLayout } from '../lib/phone';
 import { fmtCurrency, fmt, CHART_COLORS } from '../lib/utils';
 import { PiggyBank, Trophy, Wallet, Crosshair, ShieldCheck } from 'lucide-react';
 
@@ -42,12 +43,12 @@ function Band({ title, icon: Icon, children, cols = 'lg:grid-cols-6' }) {
 function Tile({ label, value, sub, toneOf, accent, big, children }) {
   const cls = accent || (toneOf != null ? tone(toneOf) : 'text-terminal-text');
   return (
-    <div className="card p-4 flex flex-col gap-1 min-w-0">
+    <div className="card p-3 lg:p-4 flex flex-col gap-1 min-w-0">
       <span className="stat-label">{label}</span>
-      <span className={`${big ? 'text-2xl' : 'text-xl'} font-mono font-bold tabular-nums truncate ${cls}`}>
+      <span className={`${big ? 'text-lg lg:text-2xl' : 'text-lg lg:text-xl'} font-mono font-bold tabular-nums truncate ${cls}`}>
         {toneOf != null && <span className="text-sm mr-1 opacity-80">{glyph(toneOf)}</span>}{value}
       </span>
-      {sub && <span className="text-[11px] font-mono text-terminal-muted truncate">{sub}</span>}
+      {sub && <span className="text-[11px] font-mono text-terminal-muted lg:truncate">{sub}</span>}
       {children}
     </div>
   );
@@ -55,21 +56,21 @@ function Tile({ label, value, sub, toneOf, accent, big, children }) {
 
 function PairTile({ label, win, loss, winLabel = 'win', lossLabel = 'loss', sub }) {
   return (
-    <div className="card p-4 flex flex-col gap-1 min-w-0">
+    <div className="card p-3 lg:p-4 flex flex-col gap-1 min-w-0">
       <span className="stat-label">{label}</span>
       <div className="font-mono font-bold tabular-nums leading-tight">
-        <div className="text-terminal-green text-lg whitespace-nowrap">{signed(win)} <span className="text-[10px] font-normal text-terminal-muted">{winLabel}</span></div>
-        <div className="text-terminal-red text-lg whitespace-nowrap">{signed(loss)} <span className="text-[10px] font-normal text-terminal-muted">{lossLabel}</span></div>
+        <div className="text-terminal-green text-base lg:text-lg whitespace-nowrap">{signed(win)} <span className="text-[10px] font-normal text-terminal-muted">{winLabel}</span></div>
+        <div className="text-terminal-red text-base lg:text-lg whitespace-nowrap">{signed(loss)} <span className="text-[10px] font-normal text-terminal-muted">{lossLabel}</span></div>
       </div>
-      {sub && <span className="text-[11px] font-mono text-terminal-muted truncate">{sub}</span>}
+      {sub && <span className="text-[11px] font-mono text-terminal-muted lg:truncate">{sub}</span>}
     </div>
   );
 }
 
 function ChartCard({ title, right, children, className = '' }) {
   return (
-    <div className={`card p-4 ${className}`}>
-      <div className="flex items-center justify-between mb-3">
+    <div className={`card p-3 lg:p-4 max-lg:min-w-0 ${className}`}>
+      <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-1 lg:gap-0 mb-3">
         <div className="stat-label">{title}</div>
         {right && <div className="text-[11px] font-mono text-terminal-muted">{right}</div>}
       </div>
@@ -101,18 +102,11 @@ function EquityChart({ eq }) {
   if (pts.length < 2) return <Empty>The equity curve draws once there are closed trades on two or more days.</Empty>;
   const best = pts.reduce((a, p) => (p.day_pnl > (a?.day_pnl ?? -Infinity) ? p : a), null);
   const worst = pts.reduce((a, p) => (p.day_pnl < (a?.day_pnl ?? Infinity) ? p : a), null);
-  // Scale to the balance itself so the curve has room to breathe. The FTMO floor and target are
-  // drawn only when they fall inside that window; otherwise they are named under the chart with
-  // their distance, so a $200K account's $5K swing is not flattened by a $40K window.
+  // Scale to the balance itself so the curve has room to breathe.
   const vals = pts.map((p) => p.balance).concat([eq.start_balance]);
   const rawLo = Math.min(...vals), rawHi = Math.max(...vals);
   const pad = Math.max((rawHi - rawLo) * 0.35, eq.start_balance * 0.004, 500);
   const lo = rawLo - pad, hi = rawHi + pad;
-  const inWindow = (v) => v != null && v >= lo && v <= hi;
-  const offLines = eq.ftmo ? [
-    !inWindow(eq.ftmo.floor) && `FTMO max loss ${kFmt(eq.ftmo.floor)} sits ${fmtCurrency(eq.end_balance - eq.ftmo.floor)} below the balance`,
-    !inWindow(eq.ftmo.target) && `target ${kFmt(eq.ftmo.target)} is ${fmtCurrency(eq.ftmo.target - eq.end_balance)} away`,
-  ].filter(Boolean) : [];
   const up = eq.end_balance >= eq.start_balance;
   const lineColor = up ? C.green : C.red;
   const dot = (props) => {
@@ -155,22 +149,19 @@ function EquityChart({ eq }) {
           ]} />;
         }} />
         <ReferenceLine y={eq.start_balance} stroke={C.dim} strokeDasharray="2 4" label={{ value: `${eq.ranged ? 'range start' : 'start'} ${kFmt(eq.start_balance)}`, position: 'insideTopLeft', fill: C.muted, fontSize: 10, fontFamily: 'monospace' }} />
-        {eq.ftmo && inWindow(eq.ftmo.floor) && <ReferenceLine y={eq.ftmo.floor} stroke={C.red} strokeDasharray="4 4" label={{ value: `FTMO max loss ${kFmt(eq.ftmo.floor)}`, position: 'insideBottomLeft', fill: C.red, fontSize: 10, fontFamily: 'monospace' }} />}
-        {eq.ftmo && inWindow(eq.ftmo.target) && <ReferenceLine y={eq.ftmo.target} stroke={C.green} strokeDasharray="4 4" label={{ value: `target ${kFmt(eq.ftmo.target)}`, position: 'insideTopLeft', fill: C.green, fontSize: 10, fontFamily: 'monospace' }} />}
         <Line type="monotone" dataKey="peak" stroke={C.dim} strokeWidth={1} strokeDasharray="1 3" dot={false} isAnimationActive={false} />
         <Area type="monotone" dataKey="balance" stroke={lineColor} strokeWidth={2.5} fill="url(#eqFill)" dot={dot} activeDot={{ r: 5, stroke: C.bg, strokeWidth: 2 }} />
       </ComposedChart>
     </ResponsiveContainer>
-    {offLines.length > 0 && <div className="text-[10px] font-mono text-terminal-dim mt-1 px-1">{offLines.join(' · ')}</div>}
     </>
   );
 }
 
 // ─── Daily net P&L ────────────────────────────────────────────────────────────
-function DailyPnlChart({ daily, ftmo }) {
+function DailyPnlChart({ daily }) {
   if (!daily.length) return <Empty>No closed trades in this range.</Empty>;
   const vals = daily.map((d) => d.net_pnl);
-  const lo = Math.min(0, ...vals, ftmo ? -ftmo.daily_allowance : 0), hi = Math.max(0, ...vals);
+  const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
   const pad = (hi - lo) * 0.15 || 500;
   return (
     <ResponsiveContainer width="100%" height={220}>
@@ -184,10 +175,10 @@ function DailyPnlChart({ daily, ftmo }) {
           return <TipBox title={p.date} rows={[['Net', signed(p.net_pnl), tone(p.net_pnl)], ['Trades', `${p.trades} · W ${p.wins} L ${p.losses}`]]} />;
         }} />
         <ReferenceLine y={0} stroke={C.dim} />
-        {ftmo && <ReferenceLine y={-ftmo.daily_allowance} stroke={C.red} strokeDasharray="4 4" label={{ value: `FTMO daily limit ${signed(-ftmo.daily_allowance)}`, position: 'insideBottomRight', fill: C.red, fontSize: 10, fontFamily: 'monospace' }} />}
         <Bar dataKey="net_pnl" radius={[4, 4, 4, 4]} isAnimationActive={false}>
           {daily.map((d, i) => <Cell key={i} fill={d.net_pnl >= 0 ? C.green : C.red} fillOpacity={0.85} />)}
-          <LabelList dataKey="net_pnl" position="top" formatter={(v) => signed(v)} style={{ fontSize: 10, fontFamily: 'monospace', fill: C.text }} />
+          {/* Phone: a label over every bar collides once there are more than a handful; tap a bar for its number */}
+          {(!isPhoneLayout() || daily.length <= 7) && <LabelList dataKey="net_pnl" position="top" formatter={(v) => signed(v)} style={{ fontSize: 10, fontFamily: 'monospace', fill: C.text }} />}
         </Bar>
       </BarChart>
     </ResponsiveContainer>
@@ -362,11 +353,10 @@ export default function DashboardPage() {
   const daysTraded = (eq?.points || []).filter((p) => p.trades > 0).length;
   const tagged = planAdherence?.tagged || 0;
   const closed = (stats?.wins || 0) + (stats?.losses || 0) + (stats?.breakeven || 0);
-  const ftmo = eq?.ftmo || null;
   const ranged = !!eq?.ranged; // a date range is set in the top bar: every number below is for that range
 
   return (
-    <div className="p-6 space-y-6 max-w-[1600px]">
+    <div className="p-3 lg:p-6 space-y-4 lg:space-y-6 max-w-[1600px]">
 
       {/* ── ACCOUNT ─────────────────────────────────────────────────────── */}
       <Band title="Account" icon={Wallet}>
@@ -374,14 +364,10 @@ export default function DashboardPage() {
         <Tile label="Net P&L" value={signed(stats?.net_pnl)} toneOf={stats?.net_pnl} sub={netPct != null ? `${netPct >= 0 ? '+' : ''}${netPct.toFixed(2)}% of ${ranged ? 'the range start' : 'start'} · ${daysTraded} day${daysTraded === 1 ? '' : 's'} traded` : undefined} big />
         <Tile label={ranged ? 'Peak balance in range' : 'Peak balance'} value={fmtCurrency(eq?.peak_balance || 0)} sub={eq && eq.end_balance < eq.peak_balance ? `now ${signed(eq.end_balance - eq.peak_balance)} from the peak` : 'at the peak now'} />
         <Tile label={ranged ? 'Max drawdown in range' : 'Max drawdown'} value={eq?.max_drawdown_usd ? signed(eq.max_drawdown_usd) : '$0'} toneOf={eq?.max_drawdown_usd || 0} sub={eq?.max_drawdown_pct ? `${eq.max_drawdown_pct}% from peak` : 'no drawdown yet'} />
-        {ftmo ? (
-          <Tile label="FTMO max loss room" value={fmtCurrency((stats?.current_balance || 0) - ftmo.floor)} sub={`floor at ${fmtCurrency(ftmo.floor)} · target ${fmtCurrency(ftmo.target)}`} accent="text-terminal-amber" />
-        ) : (
-          <Tile label="Days traded" value={daysTraded} sub="days with a closed trade" />
-        )}
-        <div className="card p-4 flex flex-col gap-1 border border-terminal-green/20">
+        <Tile label="Days traded" value={daysTraded} sub="days with a closed trade" />
+        <div className="card p-3 lg:p-4 flex flex-col gap-1 border border-terminal-green/20 max-lg:min-w-0">
           <span className="stat-label flex items-center gap-1.5"><PiggyBank className="w-3 h-3 text-terminal-green" />Funds extracted</span>
-          <span className="text-xl font-mono font-bold text-terminal-green">{fmtCurrency(Math.abs(stats?.withdrawals || 0), true)}</span>
+          <span className="text-lg lg:text-xl font-mono font-bold text-terminal-green">{fmtCurrency(Math.abs(stats?.withdrawals || 0), true)}</span>
           <span className="text-[11px] font-mono text-terminal-muted">{ranged ? 'broker withdrawals in this range' : 'actual broker withdrawals'}</span>
         </div>
       </Band>
@@ -407,8 +393,8 @@ export default function DashboardPage() {
 
       {/* ── DAILY + ASSETS ──────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-4">
-        <ChartCard title="Net P&L by day" right={ftmo ? 'Prague days · FTMO daily limit shown' : 'market days'} className="xl:col-span-3">
-          <DailyPnlChart daily={daily} ftmo={ftmo} />
+        <ChartCard title="Net P&L by day" right={isPhoneLayout() && daily.length > 7 ? 'market days · tap a bar for its number' : 'market days'} className="xl:col-span-3">
+          <DailyPnlChart daily={daily} />
         </ChartCard>
         <ChartCard title="Trades by asset" right="net of commission and swap" className="xl:col-span-2">
           <div className="grid grid-cols-1 2xl:grid-cols-[1fr_180px] gap-4 items-center">
@@ -425,14 +411,14 @@ export default function DashboardPage() {
 
       {/* ── DISCIPLINE ──────────────────────────────────────────────────── */}
       <Band title="Discipline" icon={ShieldCheck} cols="lg:grid-cols-4">
-        <div className="card p-4 border border-terminal-green/20 flex flex-col gap-1">
+        <div className="card p-3 lg:p-4 border border-terminal-green/20 flex flex-col gap-1 max-lg:min-w-0">
           <span className="stat-label">Followed plan</span>
           <span className="text-2xl font-mono font-bold text-terminal-green">{planAdherence?.yes_pct != null ? `${planAdherence.yes_pct}%` : '—'}</span>
           <span className="text-[11px] font-mono text-terminal-muted">
             {tagged ? <>{planAdherence.yes_count} trade{planAdherence.yes_count === 1 ? '' : 's'}{planAdherence.avg_pnl_followed != null && <span className={`ml-2 ${tone(planAdherence.avg_pnl_followed)}`}>avg {signed(planAdherence.avg_pnl_followed)}</span>}</> : 'tag trades in the Trade Journal'}
           </span>
         </div>
-        <div className="card p-4 border border-terminal-red/20 flex flex-col gap-1">
+        <div className="card p-3 lg:p-4 border border-terminal-red/20 flex flex-col gap-1 max-lg:min-w-0">
           <span className="stat-label">Broke plan</span>
           <span className="text-2xl font-mono font-bold text-terminal-red">{planAdherence?.no_pct != null ? `${planAdherence.no_pct}%` : '—'}</span>
           <span className="text-[11px] font-mono text-terminal-muted">
@@ -440,7 +426,7 @@ export default function DashboardPage() {
           </span>
         </div>
         <Tile label="Tagged" value={`${tagged} of ${planAdherence?.total ?? closed}`} sub={planAdherence?.untagged_count ? `${planAdherence.untagged_count} still untagged` : 'every closed trade is tagged'} accent={tagged ? 'text-terminal-text' : 'text-terminal-dim'} />
-        <div className="card p-4 border border-terminal-amber/20 flex flex-col gap-1 min-w-0">
+        <div className="card p-3 lg:p-4 border border-terminal-amber/20 flex flex-col gap-1 min-w-0">
           <span className="stat-label flex items-center gap-1.5"><Trophy className="w-3 h-3 text-terminal-amber" />Best strategy</span>
           <span className="text-lg font-mono font-bold text-terminal-amber truncate">{bestStrategy?.strategy || '—'}</span>
           <span className="text-[11px] font-mono text-terminal-muted">

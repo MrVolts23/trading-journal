@@ -6,8 +6,10 @@ import {
   ChevronDown, ChevronRight, GripVertical, Pencil, Plus, RotateCcw, Copy, Check, X,
   Sparkles, Activity, GitBranch, Beaker, Percent, Dices,
   // page icon + icon palette for user-created groups
-  Wrench, Hammer, Landmark, Banknote, Coins, Vault, BarChart3, LineChart, Target, Crosshair, Compass, Gauge, Briefcase, Zap, Brain, Rocket, LayoutGrid, Trophy } from 'lucide-react';
+  Wrench, Hammer, Landmark, Banknote, Coins, Vault, BarChart3, LineChart, Target, Crosshair, Compass, Gauge, Briefcase, Zap, Brain, Rocket, LayoutGrid,
+  RefreshCw, Smartphone, Sun, Moon } from 'lucide-react';
 import { getSettings } from '../../lib/api';
+import { inPhoneApp, tellNative } from '../../lib/nativeBridge';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // EDITABLE SIDEBAR (Mike, 2026-09-02)
@@ -39,10 +41,16 @@ const PAGES = {
   '/account-monitor':   { label: 'Account Monitor',   icon: Wallet },
   '/daily-setup':       { label: 'Daily Setup',       icon: LayoutGrid },
   '/metadrift':         { label: 'MetaDrift',         icon: GitCompare,  activeColor: 'text-purple-400 border-purple-400' },
-  '/prop-management':   { label: 'Prop Management',   icon: Trophy,      activeColor: 'text-amber-400 border-amber-400' },
   '/import':            { label: 'Import',            icon: FileUp },
   '/settings':          { label: 'Settings',          icon: Settings },
 };
+
+// The name of the page at a route, for the phone's top bar.
+export function pageLabel(pathname) {
+  if (PAGES[pathname]) return PAGES[pathname].label;
+  const hit = Object.keys(PAGES).filter(p => p !== '/' && pathname.startsWith(p + '/')).sort((a, b) => b.length - a.length)[0];
+  return hit ? PAGES[hit].label : 'Trading Journal';
+}
 
 // Icons for the built-in groups; user-created groups fall back to Folder.
 const GROUP_ICONS = { g_journal: BookOpen, g_alchemy: FlaskConical, g_calculators: Calculator };
@@ -76,7 +84,7 @@ const LEGACY = {
 const DEFAULT_LAYOUT = [
   { type: 'item', to: '/' },
   { type: 'group', id: 'g_trading_tools', label: 'Trading Tools', icon: 'Wrench', children: [
-    { type: 'item', to: '/daily-setup' }, { type: 'item', to: '/metadrift' }, { type: 'item', to: '/prop-management' },
+    { type: 'item', to: '/daily-setup' }, { type: 'item', to: '/metadrift' },
   ]},
   { type: 'group', id: 'g_journal', label: 'Journal', children: [
     { type: 'item', to: '/trades' }, { type: 'item', to: '/journal' }, { type: 'item', to: '/calendar' },
@@ -172,7 +180,6 @@ const LS_MIGRATIONS = 'sidebar_migrations_v1';
 const MIGRATIONS = [
   // Calculators batch: the three new calculator pages join Trade Compounder in the Calculators group
   // (saved layouts append new pages at top level; if Mike deleted the group, recreate it first).
-  { id: 'prop-management-2026-09-16', run: (l) => (PAGES['/prop-management'] ? moveInto(l, '/prop-management', 'g_trading_tools') : l) },
   { id: 'calculators-batch-2026-09-05', run: (l) => {
     let out = l.some((n) => n.type === 'group' && n.id === 'g_calculators') ? l : [...l, { type: 'group', id: 'g_calculators', label: 'Calculators', children: [] }];
     for (const to of ['/calc/compounding', '/calc/expectancy', '/calc/monte-carlo']) if (PAGES[to]) out = moveInto(out, to, 'g_calculators');
@@ -225,7 +232,7 @@ function itemClass(isActive, activeColor) {
   }`;
 }
 
-export default function Sidebar() {
+export default function Sidebar({ open = false, onClose }) {
   const isLight  = useIsLight();
   const location = useLocation();
   const [journalName, setJournalName] = useState(() => localStorage.getItem('journal_name') || '');
@@ -324,7 +331,7 @@ export default function Sidebar() {
         <NavLink
           to={n.to}
           end={n.to === '/'}
-          onClick={e => { if (editMode) e.preventDefault(); }}
+          onClick={e => { if (editMode) e.preventDefault(); else onClose?.(); }}
           className={({ isActive }) => `${itemClass(isActive, page.activeColor)} ${nested ? 'ml-4 py-2 text-[13px]' : ''} ${editMode ? 'cursor-grab' : ''}`}
         >
           {editMode && <GripVertical className="w-3.5 h-3.5 text-terminal-dim -ml-1 flex-shrink-0" />}
@@ -418,9 +425,10 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="w-56 flex-shrink-0 bg-terminal-surface border-r border-terminal-border flex flex-col h-screen sticky top-0">
+    <aside className={`side-drawer fixed inset-y-0 left-0 z-40 w-72 max-w-[85vw] transform transition-transform duration-200 ${open ? 'translate-x-0' : '-translate-x-full'} lg:transform-none lg:transition-none lg:inset-auto lg:z-auto lg:max-w-none lg:w-56 flex-shrink-0 bg-terminal-surface border-r border-terminal-border flex flex-col lg:h-screen lg:sticky lg:top-0`}>
       {/* Logo */}
-      <div className="px-3 py-4 border-b border-terminal-border">
+      <div className="px-3 py-4 border-b border-terminal-border flex items-center gap-2">
+        <div className="flex-1 min-w-0">
         {!logoError ? (
           <img src={logoSrc} alt="Alchemy8" onError={() => setLogoError(true)} className="w-full object-contain" style={{ maxHeight: '48px' }} />
         ) : (
@@ -432,6 +440,10 @@ export default function Sidebar() {
             </div>
           </div>
         )}
+        </div>
+        <button onClick={onClose} aria-label="Close menu" className="lg:hidden flex items-center justify-center w-10 h-10 rounded text-terminal-muted active:bg-terminal-hover flex-shrink-0">
+          <X className="w-5 h-5" />
+        </button>
       </div>
 
       {/* Nav */}
@@ -452,6 +464,21 @@ export default function Sidebar() {
 
       {/* Footer */}
       <div className="px-3 py-3 border-t border-terminal-border space-y-2">
+        {/* Phone: the theme switch moves here from the top bar */}
+        <button onClick={() => window.dispatchEvent(new Event('journal-toggle-theme'))} className="lg:hidden w-full flex items-center justify-center gap-2 px-2 py-2.5 rounded-lg border border-terminal-border text-xs font-mono text-terminal-muted active:bg-terminal-hover">
+          {isLight ? <><Moon className="w-3.5 h-3.5" /> Switch to dark</> : <><Sun className="w-3.5 h-3.5" /> Switch to light</>}
+        </button>
+        {/* Phone app only: the two things the web view cannot do for itself */}
+        {inPhoneApp() && (
+          <div className="flex items-center gap-2 lg:hidden">
+            <button onClick={() => window.location.reload()} className="flex-1 flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-lg border border-terminal-border text-xs font-mono text-terminal-muted active:bg-terminal-hover">
+              <RefreshCw className="w-3.5 h-3.5" /> Reload
+            </button>
+            <button onClick={() => tellNative({ action: 'connection' })} className="flex-1 flex items-center justify-center gap-1.5 px-2 py-2.5 rounded-lg border border-terminal-border text-xs font-mono text-terminal-muted active:bg-terminal-hover">
+              <Smartphone className="w-3.5 h-3.5" /> Connection
+            </button>
+          </div>
+        )}
         {editMode && (
           <div className="flex items-center gap-1.5 flex-wrap">
             <button onClick={addGroup} className="flex items-center gap-1 px-2 py-1 rounded border border-terminal-border text-[10px] font-mono text-terminal-muted hover:text-terminal-text hover:border-terminal-dim"><Plus className="w-3 h-3" /> Group</button>
@@ -459,7 +486,7 @@ export default function Sidebar() {
             <button onClick={copyLayout} className="flex items-center gap-1 px-2 py-1 rounded border border-terminal-border text-[10px] font-mono text-terminal-muted hover:text-terminal-green hover:border-terminal-green">{copied ? <><Check className="w-3 h-3" /> Copied</> : <><Copy className="w-3 h-3" /> Copy layout</>}</button>
           </div>
         )}
-        <div className="flex items-center justify-between">
+        <div className="hidden lg:flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <div className="w-1.5 h-1.5 rounded-full bg-terminal-green animate-pulse" />
             <span className="text-[10px] font-mono text-terminal-dim">LIVE</span>
@@ -467,7 +494,7 @@ export default function Sidebar() {
           <button
             onClick={() => { setEditMode(m => !m); setRenaming(null); setIconPickFor(null); finish(); }}
             title={editMode ? 'Done editing layout' : 'Edit sidebar layout'}
-            className={`flex items-center gap-1 px-2 py-1 rounded text-[10px] font-mono border transition-colors ${
+            className={`hidden lg:flex items-center gap-1 px-2 py-1 rounded text-[10px] font-mono border transition-colors ${
               editMode ? 'bg-terminal-amber text-black border-terminal-amber font-semibold' : 'text-terminal-dim border-terminal-border hover:text-terminal-text hover:border-terminal-dim'
             }`}
           >

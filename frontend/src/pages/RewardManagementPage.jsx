@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { isPhoneLayout } from '../lib/phone';
 import { Plus, Trash2 } from 'lucide-react';
 import { getAccounts, getDashboardStats, getSettings, updateSettings, getTrades } from '../lib/api';
 
@@ -152,8 +153,10 @@ export default function RewardManagementPage() {
   const negEV      = params.mode === 'ev' && ((params.winRate / 100) * (params.riskPct / 100) * params.rrRatio - (1 - params.winRate / 100) * (params.riskPct / 100) * lossR) <= 0;
   const tradesLeft = leftMode === 'remaining' ? trades.length - safeIdx - 1 : trades.length;
 
-  // Scroll selected row into view
+  // Scroll selected row into view. Not on a phone: there the table sits far down a single
+  // scrolling column, so this would drag the whole page away from the slider being moved.
   useEffect(() => {
+    if (isPhoneLayout()) return;
     rowRefs.current[safeIdx]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [safeIdx]);
 
@@ -170,19 +173,19 @@ export default function RewardManagementPage() {
   };
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-0 lg:p-6 space-y-4 lg:space-y-5">
       {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 lg:gap-0">
         <div>
           <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">Trade Compounder</div>
           <div className="text-lg font-mono font-bold text-terminal-green mt-0.5">
             {fmt(params.startBal)} → {fmt(params.targetBal)}
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-3">
           {/* Account picker */}
           <select value={selectedAccount} onChange={e => setSelectedAccount(e.target.value)}
-            className="input-field text-xs py-1.5">
+            className="input-field text-xs py-1.5 max-w-full lg:max-w-none">
             <option value="__manual__">Manual</option>
             {accounts.map(a => <option key={a.name} value={a.name}>{a.name}</option>)}
           </select>
@@ -198,14 +201,14 @@ export default function RewardManagementPage() {
             {params.mode === 'ev' ? '⟨ Expected Value ⟩' : '⟨ Simulated ⟩'}
           </button>
           {/* Trades required */}
-          <div className="text-right">
+          <div className="ml-auto lg:ml-0 text-right">
             <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">Trades Required</div>
             <div className="text-2xl font-mono font-bold text-terminal-text">{trades.length || '—'}</div>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-[300px_1fr] gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-4 lg:gap-6 items-start">
 
         {/* ── LEFT: Parameters + Milestones ──────────────────────────────── */}
         <div className="space-y-4">
@@ -314,7 +317,7 @@ export default function RewardManagementPage() {
                 <div key={m.amount} className="flex items-center justify-between py-1.5 border-b border-terminal-border/30 last:border-0">
                   <div className="flex items-center gap-2">
                     <button onClick={() => set('milestones', params.milestones.filter(x => x !== m.amount))}
-                      className="text-terminal-dim hover:text-terminal-red transition-colors">
+                      className="p-2 -m-2 lg:p-0 lg:m-0 text-terminal-dim hover:text-terminal-red transition-colors">
                       <Trash2 className="w-3 h-3" />
                     </button>
                     <span className="text-sm font-mono text-terminal-text">▸ {fmt(m.amount)}</span>
@@ -374,7 +377,7 @@ export default function RewardManagementPage() {
                 <div className="h-full bg-terminal-green rounded-full transition-all duration-150" style={{ width: `${progress}%` }} />
               </div>
               {/* Stats grid */}
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 {[
                   { label: 'Before',    value: fmtFull(current?.before) },
                   { label: 'Risk Amt',  value: current ? '-' + fmtFull(current.riskAmt) : '—' },
@@ -416,7 +419,8 @@ export default function RewardManagementPage() {
             </div>
 
             {/* Trade table */}
-            <div className="card overflow-hidden">
+            <div className="card overflow-x-auto lg:overflow-hidden">
+              <div className="min-w-[560px] lg:min-w-0">
               <div className="grid grid-cols-[2.5rem_1fr_1fr_1fr_1fr_2fr] border-b border-terminal-border bg-terminal-surface">
                 {['#', 'BEFORE', 'RISK', 'WON / LOST', 'AFTER', 'PROGRESS'].map(h => (
                   <div key={h} className="px-3 py-2 text-[10px] font-mono text-terminal-dim">{h}</div>
@@ -454,6 +458,7 @@ export default function RewardManagementPage() {
                     </div>
                   );
                 })}
+              </div>
               </div>
             </div>
           </>)}

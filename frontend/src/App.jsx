@@ -14,19 +14,21 @@ import KeySetupsPage from './pages/KeySetupsPage';
 import KeyLessonsPage from './pages/KeyLessonsPage';
 import RiskManagementPage from './pages/RiskManagementPage';
 import TradeBacktestPage from './pages/TradeBacktestPage';
-import PropManagementPage from './pages/PropManagementPage';
 // Calculators batch (2026-09-05): frontend-only pages, inputs remembered in localStorage.
 import CompoundingPage from './pages/calc/CompoundingPage';
 import ExpectancyPage from './pages/calc/ExpectancyPage';
 import MonteCarloPage from './pages/calc/MonteCarloPage';
 import CalculatorPage from './pages/calc/CalculatorPage';
+import { tellNative } from './lib/nativeBridge';
 
 export default function App() {
   // Restore saved theme on first load
   useEffect(() => {
-    if (localStorage.getItem('theme') === 'light') {
+    const light = localStorage.getItem('theme') === 'light';
+    if (light) {
       document.documentElement.classList.add('light');
     }
+    tellNative({ theme: light ? 'light' : 'dark' }); // the phone app matches its status bar to the theme
   }, []);
 
   return (
@@ -59,7 +61,6 @@ export default function App() {
           <Route path="/daily-setup"    element={<TradeBacktestPage tab="daily" />} />
           <Route path="/metadrift"      element={<TradeBacktestPage tab="metadrift" />} />
           <Route path="/trade-backtest" element={<Navigate to="/daily-setup" replace />} />
-          <Route path="/prop-management" element={<PropManagementPage />} />
           <Route path="/import" element={<ImportPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>

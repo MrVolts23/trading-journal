@@ -198,16 +198,16 @@ export default function ExpectancyPage() {
   const winsPerWeek = inputs.tradesPerWeek * s.p;
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-3 lg:p-6 space-y-4 lg:space-y-5">
       {/* ── Header ─────────────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3 lg:gap-0">
         <div>
           <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">Expectancy &amp; Kelly</div>
           <div className="text-sm font-mono text-terminal-text mt-0.5">
             Whether your numbers make money, and how much to risk on each trade.
           </div>
         </div>
-        <div className="text-right">
+        <div className="text-right shrink-0 lg:shrink">
           <div className="text-[10px] font-mono text-terminal-dim uppercase tracking-widest">Expectancy per trade</div>
           <div className={`text-2xl font-mono font-bold ${s.expectancyR >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
             {fmtR(s.expectancyR)}
@@ -215,7 +215,7 @@ export default function ExpectancyPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-[300px_1fr] gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-4 lg:gap-6 items-start">
 
         {/* ── LEFT: Inputs ───────────────────────────────────────────────── */}
         <div className="space-y-4">
@@ -253,7 +253,7 @@ export default function ExpectancyPage() {
           {/* Headline: expectancy + breakeven */}
           <div className="card p-4 space-y-3">
             <div className="stat-label">Does this make money</div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="bg-terminal-surface rounded p-3">
                 <div className="text-[10px] font-mono text-terminal-dim uppercase">Expectancy per trade</div>
                 <div className={`text-2xl font-mono font-bold mt-0.5 ${s.expectancyR >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
@@ -277,14 +277,14 @@ export default function ExpectancyPage() {
 
           {/* Kelly */}
           <div className="card p-4 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-1 lg:flex-row lg:items-center lg:justify-between lg:gap-0">
               <div className="stat-label">How much to risk (Kelly)</div>
               <span className="text-[10px] font-mono text-terminal-dim">Kelly = the risk size that grows the account fastest over many trades</span>
             </div>
 
             {s.hasEdge ? (
               <>
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                   {[
                     { label: 'Full Kelly',    value: s.kellyPct,        color: 'text-terminal-red' },
                     { label: 'Half Kelly',    value: s.halfKellyPct,    color: 'text-amber-400' },
@@ -313,11 +313,11 @@ export default function ExpectancyPage() {
 
           {/* Growth per trade */}
           <div className="card p-4 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-1 lg:flex-row lg:items-center lg:justify-between lg:gap-0">
               <div className="stat-label">Expected growth per trade</div>
               <span className="text-[10px] font-mono text-terminal-dim">how fast the account compounds at a given risk size, averaged over many trades</span>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="bg-terminal-surface rounded p-3">
                 <div className="text-[10px] font-mono text-terminal-dim uppercase">At your risk of {fmtPct(inputs.riskPct, 2)}</div>
                 <div className={`text-xl font-mono font-bold mt-0.5 ${s.growthCurrent == null || s.growthCurrent < 0 ? 'text-terminal-red' : 'text-terminal-green'}`}>
@@ -367,13 +367,13 @@ export default function ExpectancyPage() {
           {/* Dollars */}
           <div className="card p-4 space-y-3">
             <div className="stat-label">In dollars, at your current risk</div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {[
                 { label: 'Per trade', value: s.dollarsPerTrade, digits: 2 },
                 { label: `Per week (${inputs.tradesPerWeek} trades)`, value: s.dollarsPerWeek, digits: 0 },
                 { label: 'Per month (4.33 weeks)', value: s.dollarsPerMonth, digits: 0 },
               ].map(d => (
-                <div key={d.label} className="bg-terminal-surface rounded p-2 text-center">
+                <div key={d.label} className="bg-terminal-surface rounded p-2 text-center last:col-span-2 sm:last:col-span-1">
                   <div className="text-[10px] font-mono text-terminal-dim uppercase">{d.label}</div>
                   <div className={`text-lg font-mono font-bold mt-0.5 ${d.value >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>{fmtSignedMoney(d.value, d.digits)}</div>
                 </div>
@@ -395,6 +395,8 @@ export default function ExpectancyPage() {
                 Same {s.W.toFixed(2)}R wins and {s.L.toFixed(2)}R losses, win rate moved up and down in 5-point steps.
               </div>
             </div>
+            <div className="overflow-x-auto lg:overflow-x-visible">
+            <div className="min-w-[600px] lg:min-w-0">
             <div className="grid grid-cols-[1fr_1fr_1fr_1fr] border-b border-t border-terminal-border bg-terminal-surface">
               {['WIN RATE', 'CHANGE', 'EXPECTANCY', 'FULL KELLY'].map(h => (
                 <div key={h} className="px-3 py-2 text-[10px] font-mono text-terminal-dim">{h}</div>
@@ -409,15 +411,17 @@ export default function ExpectancyPage() {
                   }`}>
                   <div className="px-3 py-2 text-xs font-mono text-terminal-text">{r.winRate}%</div>
                   <div className="px-3 py-2 text-xs font-mono text-terminal-dim">{r.delta === 0 ? 'now' : (r.delta > 0 ? '+' : '') + r.delta + ' points'}</div>
-                  <div className={`px-3 py-2 text-xs font-mono font-semibold ${r.expectancyR >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
+                  <div className={`px-3 py-2 text-xs font-mono font-semibold whitespace-nowrap lg:whitespace-normal ${r.expectancyR >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
                     {fmtR(r.expectancyR)} per trade
                   </div>
-                  <div className={`px-3 py-2 text-xs font-mono font-semibold ${r.kellyPct == null ? 'text-terminal-red' : 'text-terminal-text'}`}>
+                  <div className={`px-3 py-2 text-xs font-mono font-semibold whitespace-nowrap lg:whitespace-normal ${r.kellyPct == null ? 'text-terminal-red' : 'text-terminal-text'}`}>
                     {r.kellyPct == null ? 'no edge' : fmtPct(r.kellyPct, 2) + ' of account'}
                   </div>
                 </div>
               );
             })}
+            </div>
+            </div>
           </div>
 
         </div>

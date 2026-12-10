@@ -281,11 +281,11 @@ export default function MetaDriftPage() {
   const hasSummary = summary.daysBacktest > 0;
 
   return (
-    <div className="p-6 space-y-5">
+    <div className="p-3 lg:p-6 space-y-4 lg:space-y-5">
       {/* ── Header ── */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 lg:gap-0">
         <div>
-          <h1 className="text-lg font-mono font-semibold text-terminal-text tracking-wide">MetaDrift</h1>
+          <h1 className="hidden lg:block text-lg font-mono font-semibold text-terminal-text tracking-wide">MetaDrift</h1>
           <p className="text-xs font-mono text-terminal-muted mt-0.5">
             {mode === 'scenario'
               ? 'Scenario — compound a month from a custom balance, multiple trades per day'
@@ -306,13 +306,13 @@ export default function MetaDriftPage() {
               </button>
             ))}
           </div>
-          <button onClick={prevMonth} className="p-1.5 rounded hover:bg-terminal-hover text-terminal-muted hover:text-terminal-text transition-colors">
+          <button onClick={prevMonth} className="p-2 lg:p-1.5 rounded hover:bg-terminal-hover text-terminal-muted hover:text-terminal-text transition-colors">
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-sm font-mono text-terminal-text w-36 text-center">
+          <span className="text-sm font-mono text-terminal-text grow lg:grow-0 lg:w-36 text-center">
             {MONTH_NAMES[month - 1]} {year}
           </span>
-          <button onClick={nextMonth} className="p-1.5 rounded hover:bg-terminal-hover text-terminal-muted hover:text-terminal-text transition-colors">
+          <button onClick={nextMonth} className="p-2 lg:p-1.5 rounded hover:bg-terminal-hover text-terminal-muted hover:text-terminal-text transition-colors">
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
@@ -325,23 +325,23 @@ export default function MetaDriftPage() {
       {mode === 'live' && (<>
       {/* ── Summary bar ── */}
       {hasSummary && (
-        <div className="card p-4 grid grid-cols-3 gap-x-6 gap-y-4">
+        <div className="card p-4 grid grid-cols-2 md:grid-cols-3 gap-x-3 md:gap-x-6 gap-y-4">
           {/* Row 1 */}
-          <div className="border-r border-terminal-border pr-6">
+          <div className="border-r border-terminal-border pr-3 md:pr-6">
             <div className="stat-label">Actual P&L</div>
             <div className={`text-xl font-mono font-bold mt-1 ${summary.actualTotal >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
               {fmtCurrency(summary.actualTotal, true)}
             </div>
             <div className="text-[10px] font-mono text-terminal-dim mt-0.5">{summary.daysActual} trading days</div>
           </div>
-          <div className="border-r border-terminal-border pr-6">
+          <div className="md:border-r border-terminal-border md:pr-6">
             <div className="stat-label">Backtest P&L</div>
             <div className={`text-xl font-mono font-bold mt-1 ${summary.backtestTotal >= 0 ? 'text-terminal-green' : 'text-terminal-red'}`}>
               {fmtCurrency(summary.backtestTotal, true)}
             </div>
             <div className="text-[10px] font-mono text-terminal-dim mt-0.5">{summary.daysBacktest} days entered</div>
           </div>
-          <div>
+          <div className="border-t border-t-terminal-border/40 pt-3 border-r border-r-terminal-border pr-3 md:border-t-0 md:pt-0 md:border-r-0 md:pr-0">
             <div className="stat-label">Net Δ vs Actual</div>
             <div className="text-xl font-mono font-bold mt-1" style={{ color: summary.delta >= 0 ? '#00ff88' : '#ef4444' }}>
               {fmtCurrency(summary.delta, true)}
@@ -351,12 +351,12 @@ export default function MetaDriftPage() {
             </div>
           </div>
           {/* Row 2 */}
-          <div className="border-t border-terminal-border/40 pt-3 border-r border-terminal-border pr-6">
+          <div className="border-t border-terminal-border/40 pt-3 md:border-r border-terminal-border md:pr-6">
             <div className="stat-label">Days Beat</div>
             <div className="text-xl font-mono font-bold mt-1 text-terminal-green">{summary.beatDays}</div>
             <div className="text-[10px] font-mono text-terminal-dim mt-0.5">backtest &gt; actual</div>
           </div>
-          <div className="border-t border-terminal-border/40 pt-3 border-r border-terminal-border pr-6">
+          <div className="border-t border-terminal-border/40 pt-3 border-r border-terminal-border pr-3 md:pr-6">
             <div className="stat-label">Days Missed</div>
             <div className="text-xl font-mono font-bold mt-1 text-terminal-red">{summary.missDays}</div>
             <div className="text-[10px] font-mono text-terminal-dim mt-0.5">backtest &lt; actual</div>
@@ -372,12 +372,12 @@ export default function MetaDriftPage() {
           </div>
 
           {/* Row 3 — Compounded projection */}
-          <div className="col-span-3 border-t border-terminal-border/40 pt-3 mt-1">
-            <div className="flex items-start gap-2 mb-2">
+          <div className="col-span-2 md:col-span-3 border-t border-terminal-border/40 pt-3 mt-1">
+            <div className="flex flex-col lg:flex-row items-start gap-1 lg:gap-2 mb-2">
               <div className="text-[10px] font-mono text-terminal-amber uppercase tracking-widest">Compounded Projection</div>
               <div className="text-[10px] font-mono text-terminal-dim">— what the account grows to if each day's 1R is sized on the hypothetical running balance, not the actual open</div>
             </div>
-            <div className="grid grid-cols-3 gap-x-6">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-x-3 md:gap-x-6 gap-y-3 md:gap-y-0">
               <div>
                 <div className="stat-label">Starting Balance</div>
                 <div className="text-lg font-mono font-bold mt-1 text-terminal-text">
@@ -405,7 +405,8 @@ export default function MetaDriftPage() {
       )}
 
       {/* ── Calendar ── */}
-      <div className="card overflow-hidden">
+      <div className="card overflow-x-auto lg:overflow-hidden">
+        <div className="min-w-[640px] lg:min-w-0">
         {/* Day headers */}
         <div className="grid border-b border-terminal-border" style={{ gridTemplateColumns: 'repeat(5, 1fr) repeat(2, 0.22fr)' }}>
           {['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map((d, i) => (
@@ -416,7 +417,7 @@ export default function MetaDriftPage() {
         </div>
 
         {loading ? (
-          <div className="h-48 flex items-center justify-center text-terminal-muted font-mono text-sm animate-pulse">
+          <div className="h-48 flex items-center justify-start pl-6 lg:justify-center lg:pl-0 text-terminal-muted font-mono text-sm animate-pulse">
             Loading...
           </div>
         ) : (
@@ -513,10 +514,11 @@ export default function MetaDriftPage() {
             </div>
           ))
         )}
+        </div>
       </div>
 
       {/* ── Legend ── */}
-      <div className="flex items-center gap-6 text-xs font-mono text-terminal-muted flex-wrap">
+      <div className="flex items-center gap-x-6 gap-y-2 lg:gap-6 text-xs font-mono text-terminal-muted flex-wrap">
         <span>BT RR = backtest risk:reward entry</span>
         <div className="flex items-center gap-1.5">
           <div className="w-2.5 h-2.5 rounded" style={{ backgroundColor: '#00ff88', opacity: 0.8 }} />

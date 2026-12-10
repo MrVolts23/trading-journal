@@ -42,21 +42,21 @@ export default function ManualTradeModal({ onClose, onSaved }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="bg-terminal-card border border-terminal-border rounded-lg w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 lg:p-0 bg-black/70 backdrop-blur-sm">
+      <div className="bg-terminal-card border border-terminal-border rounded-lg w-full max-w-2xl max-h-[90dvh] lg:max-h-[90vh] overflow-y-auto shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-terminal-border">
+        <div className="flex items-center justify-between px-4 lg:px-6 py-4 border-b border-terminal-border">
           <h2 className="text-sm font-mono font-semibold text-terminal-text">New Manual Trade</h2>
-          <button onClick={onClose} className="p-1 text-terminal-muted hover:text-terminal-red transition-colors">
+          <button onClick={onClose} className="p-2 lg:p-1 text-terminal-muted hover:text-terminal-red transition-colors">
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="px-6 py-5 space-y-5">
+        <div className="px-4 lg:px-6 py-5 space-y-5">
           {error && <div className="text-xs font-mono text-terminal-red bg-red-950/50 border border-red-900 rounded px-3 py-2">{error}</div>}
 
           {/* Row 1: Account, Symbol, Market, Position */}
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
               <label className="stat-label block mb-1">Account</label>
               <input value={form.account} onChange={e => set('account', e.target.value)} className="input-field text-xs py-1.5 w-full" />
@@ -97,10 +97,10 @@ export default function ManualTradeModal({ onClose, onSaved }) {
           </div>
 
           {/* Row 3: Entry datetime + price */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="stat-label block mb-1">Entry Date & Time *</label>
-              <input type="datetime-local" value={form.entry_datetime} onChange={e => set('entry_datetime', e.target.value)} className="input-field text-xs py-1.5 w-full" />
+              <input type="datetime-local" value={form.entry_datetime} onChange={e => set('entry_datetime', e.target.value)} className="input-field text-xs py-1.5 w-full max-lg:min-w-0" />
             </div>
             <div>
               <label className="stat-label block mb-1">Entry Price</label>
@@ -109,10 +109,10 @@ export default function ManualTradeModal({ onClose, onSaved }) {
           </div>
 
           {/* Row 4: Exit datetime + price */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="stat-label block mb-1">Exit Date & Time</label>
-              <input type="datetime-local" value={form.exit_datetime} onChange={e => set('exit_datetime', e.target.value)} className="input-field text-xs py-1.5 w-full" />
+              <input type="datetime-local" value={form.exit_datetime} onChange={e => set('exit_datetime', e.target.value)} className="input-field text-xs py-1.5 w-full max-lg:min-w-0" />
             </div>
             <div>
               <label className="stat-label block mb-1">Exit Price</label>
@@ -121,7 +121,7 @@ export default function ManualTradeModal({ onClose, onSaved }) {
           </div>
 
           {/* Row 5: Lot size, SL, TP, Commission */}
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
               <label className="stat-label block mb-1">Lot Size</label>
               <input type="number" step="any" value={form.lot_size} onChange={e => set('lot_size', e.target.value)} placeholder="0.01" className="input-field text-xs py-1.5 w-full" />
@@ -167,14 +167,14 @@ export default function ManualTradeModal({ onClose, onSaved }) {
                 onChange={e => set('lessons', e.target.value)}
                 placeholder="What happened? What did you learn? Any setup notes..."
                 rows={3}
-                className="input-field text-xs py-2 flex-1 resize-none"
+                className="input-field text-xs py-2 flex-1 max-lg:min-w-0 resize-none"
               />
             </div>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-terminal-border">
+        <div className="flex items-center justify-end gap-3 px-4 lg:px-6 py-4 border-t border-terminal-border">
           <button onClick={onClose} className="btn-ghost text-xs">Cancel</button>
           <button onClick={handleSave} disabled={saving} className="btn-primary text-xs">
             {saving ? 'Saving...' : 'Save Trade'}
