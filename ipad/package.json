@@ -1,0 +1,16 @@
+{
+  "name": "trading-journal-ipad",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build tools for the standalone iPad app: bundles the journal's backend and frontend into the app",
+  "scripts": {
+    "build:web": "node build-web.mjs",
+    "test": "node engine/build.mjs && node engine/test/parity.test.js && node engine/test/engine.test.js",
+    "preview": "node build-web.mjs && node engine/test/preview-server.js"
+  },
+  "dependencies": {
+    "@fontsource/inter": "^5.1.0",
+    "@fontsource/jetbrains-mono": "^5.1.0",
+    "buffer": "^6.0.3"
+  }
+}
