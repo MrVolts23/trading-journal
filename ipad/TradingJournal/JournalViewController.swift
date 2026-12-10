@@ -7,8 +7,17 @@ final class JournalViewController: UIViewController {
     /// In landscape, smaller iPads are a little narrower than the journal's desktop layout wants.
     /// The page is laid out at this width and scaled to fit, so tables and cards are not cut off.
     private static let comfortableDesktopWidth: CGFloat = 1366
+    /// The sidebar takes a fair share of that, so even a 13-inch iPad cuts off the small print on
+    /// the dashboard cards at natural size. Landscape is laid out this much wider than the screen
+    /// (never narrower than the width above) and scaled down to fit.
+    private static let landscapeRoom: CGFloat = 1.12
+    /// Wider than this (an external display) the page has all the room it needs at natural size.
+    private static let roomyFrom: CGFloat = 1600
     /// From this width up the journal shows its desktop layout (sidebar); below it, the touch layout.
     private static let desktopLayoutFrom: CGFloat = 1024
+    /// A 13-inch iPad held upright is exactly 1024 wide, which the page would take for a desktop.
+    /// Upright it is laid out at this width instead, so it gets the touch layout like other iPads.
+    private static let uprightTouchWidth: CGFloat = 960
 
     private let schemeHandler = JournalSchemeHandler()
     private var webView: WKWebView!
@@ -87,8 +96,11 @@ final class JournalViewController: UIViewController {
         let width = webView.bounds.width
         guard width > 0 else { return }
         let content: String
-        if width >= JournalViewController.desktopLayoutFrom && width < JournalViewController.comfortableDesktopWidth {
-            content = "width=\(Int(JournalViewController.comfortableDesktopWidth)), viewport-fit=cover, user-scalable=no"
+        if width >= JournalViewController.desktopLayoutFrom && width < webView.bounds.height {
+            content = "width=\(Int(JournalViewController.uprightTouchWidth)), viewport-fit=cover, user-scalable=no"
+        } else if width >= JournalViewController.desktopLayoutFrom && width < JournalViewController.roomyFrom {
+            let layout = max(JournalViewController.comfortableDesktopWidth, (width * JournalViewController.landscapeRoom).rounded())
+            content = "width=\(Int(layout)), viewport-fit=cover, user-scalable=no"
         } else {
             content = "width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover"
         }

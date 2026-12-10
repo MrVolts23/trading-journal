@@ -32,7 +32,7 @@ case "$MODE" in
     APP="$OUT/Build/Products/Debug-iphoneos/Trading Journal.app"
     echo "Built: $APP"
     if [ "$MODE" = install ]; then
-      DEVICE="${IPAD_ID:-$(xcrun devicectl list devices 2>/dev/null | awk '/iPad/ && /(available|connected)/ {for (i=1;i<=NF;i++) if ($i ~ /^[0-9A-F]{8}-[0-9A-F-]{27}$/) {print $i; exit}}')}"
+      DEVICE="${IPAD_ID:-$(xcrun devicectl list devices 2>/dev/null | awk '/iPad/ && !/unavailable/ && /(available|connected)/ {for (i=1;i<=NF;i++) if ($i ~ /^[0-9A-F]{8}-[0-9A-F-]{27}$/) {print $i; exit}}')}"
       if [ -z "$DEVICE" ]; then echo "No connected iPad found. Set IPAD_ID to its identifier (xcrun devicectl list devices)." >&2; exit 1; fi
       xcrun devicectl device install app --device "$DEVICE" "$APP"
       echo "Installed on iPad $DEVICE"
